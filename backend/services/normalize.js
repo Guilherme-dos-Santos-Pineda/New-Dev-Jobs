@@ -53,6 +53,17 @@ export function normalizeDomain(raw) {
         .slice(0, 60);
 }
 
+/**
+ * Item de "Empresas e palavras bloqueadas": email fica como email (o normalizador de
+ * palavra tirava o @ e cortava em 40 letras, e "rh@acme.com" virava "rh acme.com",
+ * que não bloqueia nada). O resto segue como palavra.
+ */
+export function normalizeBloqueio(raw) {
+    const s = String(raw ?? '').trim().toLowerCase();
+    if (/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s)) return s.slice(0, 120);
+    return normalizeKeyword(raw);
+}
+
 /** Aplica um normalizador a uma lista, removendo vazios e duplicatas. */
 export function normalizeList(arr, fn = normalizeKeyword) {
     if (!Array.isArray(arr)) return [];

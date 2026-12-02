@@ -125,6 +125,7 @@ export const api = {
     pushPrefs: (prefs) => request('PUT', '/push/prefs', prefs),
     pushTeste: () => request('POST', '/push/teste'),
     emailVoltou: (applicationId) => request('POST', `/applications/${applicationId}/email-voltou`),
+    bloquearRecrutador: (applicationId, alvo) => request('POST', `/applications/${applicationId}/bloquear`, { alvo }),
     enviarOrigem: (data) => request('POST', '/indicacao/origem', data),
     confirmarPagamento: (sessionId) => request('POST', '/billing/confirmar', { sessionId }),
     autoEnvio: (ativo) => request('PUT', '/auth/auto-envio', { ativo }),

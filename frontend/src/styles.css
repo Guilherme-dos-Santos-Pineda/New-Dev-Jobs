@@ -2306,6 +2306,10 @@ button.link-sutil { background: none; border: 0; padding: 0; cursor: pointer; fo
 .det-post { display: flex; flex-wrap: wrap; gap: 8px; }
 /* "Esse email voltou": botão com cara de link (sem isto o navegador pinta o fundo de branco). */
 .det-voltou button.link-sutil { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+/* "Deu algum problema com este envio?" (Enviadas): bloquear o recrutador e avisar que o email voltou. */
+.det-problema { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.det-problema-pergunta { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.det-problema-ok { font-size: 13px; color: var(--color-text-secondary); display: inline-flex; align-items: center; gap: 6px; }
 
 /* ===== Currículo com IA: abas e passo a passo (pages/Curriculo.jsx, VersoesCurriculo.jsx) ===== */
 .ia-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; }

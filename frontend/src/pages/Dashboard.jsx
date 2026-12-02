@@ -42,7 +42,6 @@ const MIN_AUTO = 50; // o mesmo corte do envio automático no backend (routes/qu
 const AREA_NOME = Object.fromEntries(AREA_OPTIONS.map((a) => [a.value, a.label]));
 const NIVEL_NOME = { estagio: 'Estágio', junior: 'Júnior', pleno: 'Pleno', senior: 'Sênior', lead: 'Tech Lead', manager: 'Gerência' };
 const MOD_NOME = { remoto: 'Remoto', hibrido: 'Híbrido', presencial: 'Presencial' };
-const faixa = (d) => { const dias = (Date.now() - new Date(d)) / 86400000; return dias <= 7 ? 0 : dias <= 30 ? 1 : 2; };
 
 export default function Dashboard() {
     const { user, refreshUser, googleConfigured } = useAuth();
@@ -87,9 +86,11 @@ export default function Dashboard() {
     async function carregar() {
         try {
             const r = await api.getMatches();
-            // Recentes primeiro (a API ordena só por compatibilidade, e o topo
-            // virava vaga de 135 dias), depois compatibilidade.
-            setLista((r.matches || []).slice().sort((a, b) => faixa(a.createdAt) - faixa(b.createdAt) || b.matchScore - a.matchScore));
+            // Mais recente primeiro, pela data de verdade (a API ordena só por compatibilidade,
+            // e o topo virava vaga de 135 dias). Até 02/12/2026 era por faixa (semana, mês,
+            // resto) e, dentro dela, por compatibilidade: vaga de ontem ficava abaixo de uma
+            // de 6 dias, e a lista parecia embaralhada (relato de pagante).
+            setLista((r.matches || []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.matchScore - a.matchScore));
             setEstado({});
             setMostrar(POR_PAGINA);
         } catch (e) { toast.show(e.message, 'error'); setLista([]); }

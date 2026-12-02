@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { useCachedResource } from '../lib/useCachedResource.js';
+import { useCachedResource, invalidateCache } from '../lib/useCachedResource.js';
 import { useT } from '../lib/i18n.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { scoreClass, fmtDate } from '../utils.js';
@@ -138,6 +138,24 @@ function DetalheCandidatura({ a, onClose, t, onAvisou }) {
     const trava = useRef(false);
     // Só para envio pelo Gmail: é quem recebe o "endereço não encontrado".
     const podeAvisar = a.status === 'sent' && !!a.to;
+    // "Não mandar mais para este recrutador" (02/12/2026): headhunter que vende
+    // consultoria, recrutador chato. Vale para os dois tipos de envio.
+    const podeBloquear = !!a.to;
+    const [bloqueio, setBloqueio] = useState(null); // null | 'escolhendo' | 'email' | 'empresa'
+    async function bloquear(alvo) {
+        if (trava.current) return;
+        trava.current = true;
+        try {
+            await api.bloquearRecrutador(a.id, alvo);
+            setBloqueio(alvo);
+            // O perfil guardado na tela tinha a lista antiga: salvar por cima apagaria o bloqueio.
+            invalidateCache('profile');
+            toast.show(alvo === 'empresa'
+                ? t('Pronto: ninguém de @{dominio} recebe mais seu currículo. Para desfazer, tire de "Domínios bloqueados" em Meu perfil, Mais opções.', { dominio: a.dominioEmpresa })
+                : t('Pronto: esse recrutador não recebe mais seu currículo. Para desfazer, tire o email de "Empresas e palavras bloqueadas" em Meu perfil.'));
+        } catch (e) { toast.show(e.message, 'error'); }
+        finally { trava.current = false; }
+    }
     async function avisarVoltou() {
         if (trava.current) return;
         trava.current = true;
@@ -217,18 +235,43 @@ function DetalheCandidatura({ a, onClose, t, onAvisou }) {
                     </div>
                 )}
 
-                {podeAvisar && (
-                    <div className="det-secao det-voltou">
-                        {voltou ? (
-                            <span className="muted" style={{ fontSize: 13 }}><i className="ti ti-mail-off" /> {t('Você avisou que este email voltou. Valeu!')}</span>
-                        ) : confirmando ? (<>
-                            <span style={{ fontSize: 13 }}>{t('Você recebeu no seu Gmail um aviso de que este endereço não existe ("Endereço não encontrado")?')}</span>
-                            <div className="row" style={{ gap: 8, marginTop: 8 }}>
-                                <button className="btn sm danger" onClick={avisarVoltou}>{t('Sim, o email voltou')}</button>
-                                <button className="btn sm ghost" onClick={() => setConfirmando(false)}>{t('Cancelar')}</button>
-                            </div>
-                        </>) : (
-                            <button className="link-sutil" onClick={() => setConfirmando(true)}><i className="ti ti-mail-off" /> {t('Esse email voltou (endereço não existe)')}</button>
+                {/* À vista, com rótulo: o "esse email voltou" era um link discreto e ninguém
+                    achava (relatos de bounce em 25/11/2026, com a função já existindo). */}
+                {(podeAvisar || podeBloquear) && (
+                    <div className="det-secao det-problema">
+                        <span className="det-rotulo">{t('Deu algum problema com este envio?')}</span>
+                        {podeBloquear && (
+                            bloqueio === 'email' || bloqueio === 'empresa' ? (
+                                <span className="det-problema-ok"><i className="ti ti-ban" /> {bloqueio === 'empresa'
+                                    ? t('Bloqueado: ninguém de @{dominio} recebe mais seu currículo.', { dominio: a.dominioEmpresa })
+                                    : t('Bloqueado: esse recrutador não recebe mais seu currículo.')}</span>
+                            ) : bloqueio === 'escolhendo' ? (
+                                <div className="det-problema-pergunta">
+                                    <span>{t('Não mandar mais para quem?')}</span>
+                                    <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                                        <button className="btn sm danger" onClick={() => bloquear('email')}>{t('Só este email')}</button>
+                                        {a.dominioEmpresa && <button className="btn sm danger" onClick={() => bloquear('empresa')}>{t('A empresa toda (@{dominio})', { dominio: a.dominioEmpresa })}</button>}
+                                        <button className="btn sm ghost" onClick={() => setBloqueio(null)}>{t('Cancelar')}</button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <button className="btn sm" onClick={() => setBloqueio('escolhendo')}><i className="ti ti-ban" /> {t('Não mandar mais para este recrutador')}</button>
+                            )
+                        )}
+                        {podeAvisar && (
+                            voltou ? (
+                                <span className="det-problema-ok"><i className="ti ti-mail-off" /> {t('Você avisou que este email voltou. Valeu!')}</span>
+                            ) : confirmando ? (
+                                <div className="det-problema-pergunta">
+                                    <span>{t('Você recebeu no seu Gmail um aviso de que este endereço não existe ("Endereço não encontrado")?')}</span>
+                                    <div className="row" style={{ gap: 8 }}>
+                                        <button className="btn sm danger" onClick={avisarVoltou}>{t('Sim, o email voltou')}</button>
+                                        <button className="btn sm ghost" onClick={() => setConfirmando(false)}>{t('Cancelar')}</button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <button className="btn sm" onClick={() => setConfirmando(true)}><i className="ti ti-mail-off" /> {t('O email voltou (endereço não existe)')}</button>
+                            )
                         )}
                     </div>
                 )}

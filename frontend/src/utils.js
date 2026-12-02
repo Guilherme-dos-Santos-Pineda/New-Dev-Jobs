@@ -160,6 +160,13 @@ export function normalizeKeyword(raw) {
     return TECH_CANON[s.toLowerCase()] || s;
 }
 
+/** Item da lista de bloqueio: email fica inteiro (o de palavra tirava o @), o resto vira palavra. */
+export function normalizeBloqueio(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s)) return s.slice(0, 120);
+    return normalizeKeyword(raw);
+}
+
 // =========================
 // Abrir o Gmail do proprio usuario ja preenchido
 // =========================

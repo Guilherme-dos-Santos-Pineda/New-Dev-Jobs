@@ -5,7 +5,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { ALLOWED_AREAS, ALLOWED_LEVELS, ALLOWED_MODALITIES, ALLOWED_CONTRACTS, ALLOWED_REGIONS, ALLOWED_STATES } from '../config/profileOptions.js';
 import { parseLinkedInText } from '../services/linkedinParser.js';
 import { pdfToText } from '../services/pdfText.js';
-import { normalizeList, normalizeDomain } from '../services/normalize.js';
+import { normalizeList, normalizeDomain, normalizeBloqueio } from '../services/normalize.js';
 import { uploadCv, removeCv } from '../lib/cvStorage.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
 import { esquecerVagasPorLink } from '../services/vagasPorLink.js';
@@ -156,7 +156,7 @@ router.put('/', requireAuth, async (req, res) => {
         Github: b.github ? String(b.github).slice(0, 200) : null,
         Portfolio: b.portfolio ? String(b.portfolio).slice(0, 200) : null,
         RequiredKeywords: normalizeList(b.requiredKeywords),
-        BlockedWords: normalizeList(b.blockedWords),
+        BlockedWords: normalizeList(b.blockedWords, normalizeBloqueio),
         BlockedDomains: normalizeList(b.blockedDomains, normalizeDomain),
         Levels: filterAllowed(b.seniorities, ALLOWED_LEVELS),
         Modalities: filterAllowed(b.modalities, ALLOWED_MODALITIES),

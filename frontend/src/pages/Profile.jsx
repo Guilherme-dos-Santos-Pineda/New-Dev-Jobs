@@ -6,7 +6,7 @@ import { FILTRO_DATA_ATIVO } from '../lib/flags.js';
 import { useCachedResource, mutateCache } from '../lib/useCachedResource.js';
 import { useToast } from '../components/Toast.jsx';
 import { useAuth } from '../auth.jsx';
-import { REGION_OPTIONS, CONTRACT_OPTIONS, MODALITY_OPTIONS, LEVEL_OPTIONS, AREA_OPTIONS, UF_OPTIONS, maskPhone, maskWhatsapp, normalizeLinkedin, normalizeKeyword } from '../utils.js';
+import { REGION_OPTIONS, CONTRACT_OPTIONS, MODALITY_OPTIONS, LEVEL_OPTIONS, AREA_OPTIONS, UF_OPTIONS, maskPhone, maskWhatsapp, normalizeLinkedin, normalizeKeyword, normalizeBloqueio } from '../utils.js';
 import { useT } from '../lib/i18n.jsx';
 import TagInput from '../components/TagInput.jsx';
 import EmailSettings from './Settings.jsx';
@@ -306,8 +306,8 @@ export default function Profile() {
                                 avançados ninguém achava a resposta. */}
                             <div className="field">
                                 <label>{t('Empresas e palavras bloqueadas')}</label>
-                                <div className="hint" style={{ marginTop: 0, marginBottom: 8 }}>{t('Já trabalha em algum lugar? Coloque o nome da empresa aqui e ela nunca recebe seu currículo. Vale para o nome, o email e o texto da vaga.')}</div>
-                                <TagInput value={form.blockedWords} onChange={(v) => set('blockedWords', v)} tone="danger" normalize={normalizeKeyword} placeholder={t('Nome da empresa ou palavra')} />
+                                <div className="hint" style={{ marginTop: 0, marginBottom: 8 }}>{t('Já trabalha em algum lugar? Coloque o nome da empresa aqui e ela nunca recebe seu currículo. Vale para o nome, o email e o texto da vaga. Também dá para pôr o email de um recrutador.')}</div>
+                                <TagInput value={form.blockedWords} onChange={(v) => set('blockedWords', v)} tone="danger" normalize={normalizeBloqueio} placeholder={t('Nome da empresa, email ou palavra')} />
                             </div>
                         </div>
                     <div className="card">

@@ -50,6 +50,9 @@ const DOMINIOS_PESSOAIS = new Set([
     'ig.com.br', 'proton.me', 'protonmail.com', 'aol.com', 'zoho.com',
 ]);
 
+/** Domínio de empresa (não é gmail, hotmail etc., onde cada endereço é uma pessoa). */
+export const dominioDeEmpresa = (d) => !!d && !DOMINIOS_PESSOAIS.has(String(d).toLowerCase());
+
 /** Cargo comparável: sem acento, sem marca de gênero "(a)", sem pontuação. */
 export function cargoComparavel(titulo) {
     return String(titulo || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

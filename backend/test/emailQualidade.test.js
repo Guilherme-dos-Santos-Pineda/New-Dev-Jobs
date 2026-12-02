@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dominioRecebeEmail, enderecosSemDominio } from '../services/emailDominio.js';
-import { renderEmail, empresaEhQuemPostou, DEFAULTS } from '../services/templates.js';
+import { renderEmail, empresaEhQuemPostou, DEFAULTS, semMarcaDeGenero } from '../services/templates.js';
 
 const erro = (code) => Object.assign(new Error(code), { code });
 // DNS de mentira: cada domínio responde o que o teste mandar.
@@ -65,6 +65,15 @@ test('empresa real com jeito de nome de pessoa continua no assunto', () => {
 
 test('título vago usa a área da vaga, não a primeira área do perfil', () => {
     assert.equal(assunto({ JobTitle: 'Vaga', Company: 'Acme', Area: 'qa' }).subject, 'Candidatura para QA na Acme');
-    assert.equal(assunto({ JobTitle: 'Vaga', Company: 'Acme', Area: 'frontend' }).subject, 'Candidatura para Desenvolvedor(a) Front-end na Acme');
-    assert.equal(assunto({ JobTitle: 'Vaga', Company: 'Acme' }).subject, 'Candidatura para Desenvolvedor(a) na Acme');
+    assert.equal(assunto({ JobTitle: 'Vaga', Company: 'Acme', Area: 'frontend' }).subject, 'Candidatura para Desenvolvedor Front-end na Acme');
+    assert.equal(assunto({ JobTitle: 'Vaga', Company: 'Acme' }).subject, 'Candidatura para Desenvolvedor na Acme');
+});
+
+test('assunto sem marca de gênero: "Vendedor(a)" vira "Vendedor" (relato de pagante, 25/11/2026)', () => {
+    assert.equal(assunto({ JobTitle: 'Vendedor(a) Externo', Company: 'Acme' }).subject, 'Candidatura para Vendedor Externo na Acme');
+    assert.equal(semMarcaDeGenero('Engenheiro(a) de Dados'), 'Engenheiro de Dados');
+    assert.equal(semMarcaDeGenero('Analista (a) Financeiro(a)'), 'Analista Financeiro');
+    assert.equal(semMarcaDeGenero('Consultor/a SAP'), 'Consultor SAP');
+    assert.equal(semMarcaDeGenero('Vendedor/atendente'), 'Vendedor/atendente', 'barra seguida de outra palavra fica');
+    assert.equal(semMarcaDeGenero('Dev Java (Remoto)'), 'Dev Java (Remoto)', 'parênteses que não são gênero ficam');
 });

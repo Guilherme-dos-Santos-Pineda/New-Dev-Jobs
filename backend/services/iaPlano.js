@@ -68,12 +68,18 @@ export async function concederIa(userId, { dias = IA_DIAS, sessao = null, por = 
     return true;
 }
 
-/** Quem comprou o Automático ganha a IA até o fim do plano (agradecimento, 11/11/2026). */
+/**
+ * Quem comprou o Automático ganha a IA até o fim do plano (agradecimento, 11/11/2026).
+ * Cada compra recomeça os 10 usos, igual à compra da IA avulsa (validadeDaCompra).
+ * Até 02/12/2026 a renovação feita com a IA ainda ativa mantinha o "IaDesde" antigo:
+ * quem renovava o Automático continuava com os usos gastos (pergunta de pagante).
+ * Só roda quando grantOneTime de fato concedeu, então não recomeça duas vezes.
+ */
 export async function iaJuntoDoPlano(userId, planoAte) {
     if (!userId || !planoAte || !(await migrationAplicada())) return;
     await sql`
         update "Users" set
-            "IaDesde" = case when "IaAte" is null or "IaAte" < now() then now() else "IaDesde" end,
+            "IaDesde" = now(),
             "IaAte" = greatest(coalesce("IaAte", now()), ${new Date(planoAte)})
         where "Id" = ${userId}`;
 }

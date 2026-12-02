@@ -11,6 +11,7 @@ import { emailEditado } from '../services/emailEditado.js';
 import { idiomaDaVaga } from '../services/classify.js';
 import { linkDoPost, buscaDoPost } from '../services/linkDoPost.js';
 import { avisarEmailVoltou } from '../services/emailVoltou.js';
+import { opcoesDeBloqueio, aplicarBloqueio } from '../services/bloquearRecrutadorLogic.js';
 import { config } from '../config.js';
 
 const router = Router();
@@ -28,6 +29,8 @@ function shapeApp(a) {
         buscaUrl: linkDoPost(a.PostId) ? null : buscaDoPost(a.JobTitle, a.Company),
         // Qual currículo foi: a versão da IA (plano com IA) ou, sem ela, o do perfil.
         cvVersao: a.CvVersaoNome || null,
+        // "Não mandar mais para este recrutador": o domínio só vem se for de empresa.
+        dominioEmpresa: opcoesDeBloqueio(a.JobEmail).dominio,
         emailVoltou: !!a.EmailVoltou,
     };
 }
@@ -90,6 +93,32 @@ router.post('/:id/email-voltou', requireAuth, async (req, res) => {
         console.error('email voltou:', e.message);
         res.status(500).json({ error: 'Não deu para registrar agora.' });
     }
+});
+
+// POST /api/applications/:id/bloquear  { alvo: 'email' | 'empresa' }
+// Põe o email (ou o domínio da empresa) desta candidatura na lista de bloqueio do
+// perfil. Daí em diante o feed não mostra e o envio recusa (bloqueadaPeloUsuario),
+// inclusive o que já estava na fila. Regra em services/bloquearRecrutadorLogic.js.
+const parseLista = (v) => (Array.isArray(v) ? v : (() => { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } })());
+router.post('/:id/bloquear', requireAuth, async (req, res) => {
+    const id = Number(req.params.id);
+    const alvo = req.body?.alvo;
+    if (!id || !['email', 'empresa'].includes(alvo)) return res.status(400).json({ error: 'Pedido inválido.' });
+    const [a] = await sql`
+        select j."Email" from "Applications" a join "Jobs" j on j."Id" = a."JobId"
+        where a."Id" = ${id} and a."UserId" = ${req.user.Id}`;
+    if (!a) return res.status(404).json({ error: 'Candidatura não encontrada.' });
+    const [p] = await sql`select "BlockedWords", "BlockedDomains" from "Profiles" where "UserId" = ${req.user.Id}`;
+    if (!p) return res.status(400).json({ error: 'Salve seu perfil antes de bloquear.' });
+    const r = aplicarBloqueio({ words: parseLista(p.BlockedWords), domains: parseLista(p.BlockedDomains) }, a.Email, alvo);
+    if (r.erro) return res.status(400).json({ error: r.erro });
+    if (r.adicionados.length) {
+        await sql`
+            update "Profiles" set "BlockedWords" = ${sql.json(r.words)}, "BlockedDomains" = ${sql.json(r.domains)}, "UpdatedAt" = now()
+            where "UserId" = ${req.user.Id}`;
+        invalidateMatches(req.user.Id);
+    }
+    res.json({ bloqueados: r.adicionados, alvo });
 });
 
 // POST /api/applications/preview  { jobId, lang?, subject?, body? }

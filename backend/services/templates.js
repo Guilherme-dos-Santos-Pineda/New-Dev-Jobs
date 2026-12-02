@@ -89,11 +89,24 @@ function value(v) {
 
 // Cargo amigável por área (usado quando a vaga não tem título claro).
 const AREA_ROLE = {
-    dev: 'Desenvolvedor(a)', qa: 'QA', po: 'Product Owner', data: 'Dados & Analytics',
-    design: 'Design/UX', devops: 'DevOps', mobile: 'Desenvolvedor(a) Mobile',
-    frontend: 'Desenvolvedor(a) Front-end', backend: 'Desenvolvedor(a) Back-end', fullstack: 'Desenvolvedor(a) Full Stack',
-    suporte: 'Analista de Suporte', erp: 'Consultor(a) ERP',
+    dev: 'Desenvolvedor', qa: 'QA', po: 'Product Owner', data: 'Dados & Analytics',
+    design: 'Design/UX', devops: 'DevOps', mobile: 'Desenvolvedor Mobile',
+    frontend: 'Desenvolvedor Front-end', backend: 'Desenvolvedor Back-end', fullstack: 'Desenvolvedor Full Stack',
+    suporte: 'Analista de Suporte', erp: 'Consultor ERP',
 };
+
+/**
+ * Tira a marca de gênero do cargo: "Vendedor(a)" vira "Vendedor", "Engenheiro/a de
+ * Dados" vira "Engenheiro de Dados". No assunto ela deixa o email com cara de mala
+ * direta (relato de pagante, 25/11/2026), e é o nome do cargo, não de quem escreve.
+ */
+export function semMarcaDeGenero(titulo) {
+    return String(titulo || '')
+        .replace(/\s?\((?:a|as|o|os|e|es)\)/gi, '')
+        .replace(/([a-zà-ú])\/(?:a|as|o|os)(?![a-zà-ú])/gi, '$1')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+}
 const parseAreas = (p) => {
     const v = p?.Areas;
     if (Array.isArray(v)) return v;
@@ -105,13 +118,13 @@ const parseAreas = (p) => {
 // para Vaga". A área da vaga vem antes: com a do usuário, quem marcou dev e QA
 // mandava "Desenvolvedor(a)" para vaga de QA (relato no grupo, 09/11/2026).
 function niceTitle(job, profile) {
-    const raw = String(job.JobTitle || '').trim();
+    const raw = semMarcaDeGenero(job.JobTitle);
     if (raw && !/^vaga$/i.test(raw)) return raw;          // título real (mantém "... vaga de teste" do teste)
     const role = AREA_ROLE[job.Area] || AREA_ROLE[parseAreas(profile)[0]];
     if (role) return role;
     const hl = String(profile?.Headline || '').trim();
     if (hl) return hl.slice(0, 60);
-    return 'Desenvolvedor(a)';                            // padrão (plataforma é dev-focada)
+    return 'Desenvolvedor';                               // padrão (plataforma é dev-focada)
 }
 
 /**

@@ -9,7 +9,6 @@ import { scoreClass, gmailComposeUrl, LIMITE_URL, AREA_OPTIONS } from '../utils.
 import { haQuanto } from '../lib/tempo.js';
 import CartaoVagasLink from '../components/CartaoVagasLink.jsx';
 import CartaoAnaliseCv from '../components/CartaoAnaliseCv.jsx';
-import ColarLink from '../components/ColarLink.jsx';
 import WizardInicial from '../components/WizardInicial.jsx';
 import PerguntaRetorno from '../components/PerguntaRetorno.jsx';
 import { marcarVoltaParaVagas } from '../lib/voltarParaVagas.js';
@@ -344,11 +343,6 @@ export default function Dashboard() {
                 <CommunityBanner variant="button" style={{ marginBottom: 14 }} />
                 <CartaoVagasLink />
                 <CartaoAnaliseCv />
-                <ColarLink onVaga={(v) => {
-                    setBusca('');
-                    setLista((l) => [v, ...(l || []).filter((x) => String(x.id) !== String(v.id))]);
-                    setEstado((s) => { const n = { ...s }; delete n[v.id]; return n; });
-                }} />
 
                 {/* ---- As vagas ---- */}
                 {lista === null ? (

@@ -5,6 +5,7 @@ import { useCachedResource } from '../lib/useCachedResource.js';
 import { useT } from '../lib/i18n.jsx';
 import { scoreClass, AREA_OPTIONS } from '../utils.js';
 import { haQuanto } from '../lib/tempo.js';
+import ColarLink from '../components/ColarLink.jsx';
 
 // Vagas cujo post não tem email: a candidatura é pelo link, fora daqui. Não gastam
 // envio, e por isso a tela não tem fila nem "Enviar". Ver services/vagasPorLink.js.
@@ -66,6 +67,8 @@ export default function VagasLink() {
                     <p className="muted">{t('Estas vagas não têm email. Você se candidata pelo link do anúncio, e elas não gastam seus envios do dia.')}</p>
                 </div>
             </div>
+
+            <ColarLink />
 
             {inicial && (inicial.semFiltro || 0) > 0 && (
                 <div className="card vl-filtros">

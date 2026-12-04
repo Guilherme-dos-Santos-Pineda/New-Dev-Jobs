@@ -61,6 +61,13 @@ export const BUSCAS = [
             'Advogado', 'Assistente Jurídico', 'Estágio Direito'],
     },
     {
+        // Pedido de usuário (04/12/2026): vagas executivas. Quase nunca têm email
+        // (6 links dele, nenhum), então só servem aqui, em Vagas por link.
+        nome: 'executivo-brasil', local: 'Brazil', descricao: false, max: 150,
+        titulos: ['Business Development', 'Gerente Comercial', 'Gerente de Vendas', 'Diretor Comercial', 'Head de Vendas',
+            'Key Account Manager', 'Gerente de Negócios', 'Account Manager', 'Gerente de Contas', 'Executivo de Contas'],
+    },
+    {
         // Pedido no grupo (09/11/2026): marketing e comunicação remotos de fora. Testado:
         // 'Worldwide' traz vaga presencial nos EUA e na Índia; a América Latina traz remota.
         nome: 'marketing-america-latina', local: 'Latin America', descricao: false, max: 100,

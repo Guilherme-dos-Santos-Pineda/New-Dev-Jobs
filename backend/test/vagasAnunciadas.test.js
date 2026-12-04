@@ -77,7 +77,7 @@ test('a resposta leva a empresa', () => {
     assert.equal(v.company, 'Acme');
 });
 
-test('o custo diário tem teto: no máximo ~1780 vagas, só front com descrição', () => {
-    assert.equal(BUSCAS.reduce((s, b) => s + b.max, 0), 1780);
+test('o custo diário tem teto: no máximo ~1930 vagas, só front com descrição', () => {
+    assert.equal(BUSCAS.reduce((s, b) => s + b.max, 0), 1930);
     assert.deepEqual(BUSCAS.filter((b) => b.descricao).map((b) => b.nome), ['front-brasil']);
 });

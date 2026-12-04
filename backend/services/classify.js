@@ -442,7 +442,7 @@ const AREAS_DO_TITULO = [
     // Antes das outras: "Advogado Trabalhista Comercial" é jurídico, não vendas.
     ['juridico', /advog|jur[íi]dic|\bdireito\b|paralegal|contencioso|societ[áa]rio|\blegal counsel\b|\blegal\b/],
     ['marketing', /marketing|\bcrm\b|e-?commerce|de cria[çc][ãa]o|\bm[íi]dias?\b|social media|conte[úu]do|copywrit|tr[áa]fego|branding|\bcomunica[çc][ãa]o\b|communications|\bgrowth\b|publicidade|\bseo\b/],
-    ['vendas', /vendas|vendedor|comercial|\bsales\b|account exec|customer success|sucesso do cliente|atendimento|\bsdr\b|\bbdr\b|representante|telemarketing|call center|atendente|de neg[óo]cios/],
+    ['vendas', /vendas|vendedor|comercial|\bsales\b|account exec|account manager|key account|business develop|gerente de contas|executivo de contas|customer success|sucesso do cliente|atendimento|\bsdr\b|\bbdr\b|representante|telemarketing|call center|atendente|de neg[óo]cios/],
     // RH, financeiro e administrativo eram uma área só até 11/11/2026: quem queria
     // financeiro recebia recepcionista e RH (relato de usuário). Nessa ordem: "Auxiliar
     // Administrativo de RH" é RH e "Assistente Administrativo Financeiro" é financeiro.

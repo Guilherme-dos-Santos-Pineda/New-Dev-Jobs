@@ -11,6 +11,7 @@ import { contarAbertura } from '../services/vagasParceiros.js';
 import rateLimit from 'express-rate-limit';
 import { contarDetalhe, contarRevelacao, registrarAlerta } from '../services/seguranca.js';
 import { podeVerVaga, emailDescartavel } from '../services/segurancaLogic.js';
+import { colarLink, ColarErro } from '../services/colarLink.js';
 
 const router = Router();
 
@@ -109,6 +110,17 @@ router.post('/:id/feedback', requireAuth, async (req, res) => {
     await votar(req.user.Id, jobId, voto, req.body?.motivo);
     invalidateMatches(req.user.Id);
     res.json({ ok: true, voto });
+});
+
+// POST /api/jobs/colar  { url }  — link de post ou vaga do LinkedIn vira vaga
+// (services/colarLink.js). Com email no texto, entra no feed de quem colou.
+router.post('/colar', requireAuth, async (req, res) => {
+    try {
+        res.json(await colarLink(req.user.Id, String(req.body?.url || '').slice(0, 2000)));
+    } catch (e) {
+        if (e instanceof ColarErro) return res.status(e.status).json({ error: e.message });
+        throw e;
+    }
 });
 
 // POST /api/jobs/:id/compose  — email pronto para o usuário mandar do Gmail dele

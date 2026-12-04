@@ -10,6 +10,7 @@ import { FILTRO_DATA_ATIVO } from '../config/filtroData.js';
 import { niveisAceitos } from '../config/niveis.js';
 import { umaPorRecrutador, contatadosRecentes, enderecos } from './mesmoRecrutador.js';
 import { foraDoLocal, vagaExclusivaPcd } from './localVaga.js';
+import { coladasDe } from './vagasColadas.js';
 
 // jsonb já volta como array; mantém robusto para string legada
 const parseArr = (v) => (Array.isArray(v) ? v : (() => { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } })());
@@ -302,5 +303,12 @@ async function computeMatches(userId) {
         .sort((a, b) => b.matchScore - a.matchScore);
     // Uma vaga por recrutador (a de maior match) e nenhuma de quem já recebeu
     // currículo desta pessoa nos últimos 30 dias (services/mesmoRecrutador.js).
-    return umaPorRecrutador(ordenadas, await contatadosRecentes(userId));
+    const feed = umaPorRecrutador(ordenadas, await contatadosRecentes(userId));
+
+    // Vaga colada por link (vagasColadas.js) entra mesmo fora dos filtros: foi a
+    // pessoa que escolheu. Vem do banco (o cache do feed só a vê no próximo minuto).
+    const coladas = coladasDe(userId).filter((id) => !resolvidas.has(id) && !feed.some((v) => String(v.id) === id));
+    if (!coladas.length) return feed;
+    const linhas = await sql`select * from "Jobs" where "Id" = any(${coladas}::bigint[])`;
+    return [...linhas.map((j) => ({ ...shapeJob(j, profile, noneApplied), colada: true })), ...feed];
 }

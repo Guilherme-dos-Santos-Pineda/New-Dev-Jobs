@@ -108,7 +108,7 @@ function deriveJobFields(content, ai, item = {}) {
 }
 
 // Insere a vaga (dedup por LinkedinId + JobHash). Retorna 'new' | 'duplicate'.
-async function insertJob({ f, content, postId, postedAt, recruiterId }) {
+async function insertJob({ f, content, postId, postedAt, recruiterId, querId = false }) {
     const hash = jobHash(f.company, f.title, f.email);
     // Classifica AGORA (área, nível, modalidade, país) e grava nas colunas
     // derivadas. É o mesmo cálculo que o feed fazia em JavaScript a cada
@@ -127,7 +127,11 @@ async function insertJob({ f, content, postId, postedAt, recruiterId }) {
             ${c.area}, ${c.level}, ${c.mods ? sql.json(c.mods) : null}, ${c.isBR}, ${c.version})
         on conflict do nothing
         returning "Id"`;
-    return res.length ? 'new' : 'duplicate';
+    if (res.length) return { r: 'new', id: res[0].Id };
+    // Só quem pede o id (a vaga colada pelo usuário) paga a consulta da repetida.
+    if (!querId) return { r: 'duplicate', id: null };
+    const [ja] = await sql`select "Id" from "Jobs" where "LinkedinId" = ${postId} or "JobHash" = ${hash} order by ("LinkedinId" = ${postId}) desc limit 1`;
+    return { r: 'duplicate', id: ja?.Id || null };
 }
 
 async function recruiterIdFor(authorUrl) {
@@ -351,9 +355,9 @@ export async function runMonitoring({
 // fontes próprias (vagasGithub.js), que montam o item no mesmo formato:
 // { id, content, author: { name, linkedinUrl }, linkedinUrl, postedAt: { date } }.
 // `fonte` vai para ScrapedPosts.Source.
-export async function processarPosts(items, { region = 'global', excludeCountries, fonte = 'monitoring' } = {}) {
+export async function processarPosts(items, { region = 'global', excludeCountries, fonte = 'monitoring', comIds = false } = {}) {
     // found = encontrados; novos/duplicados = vagas; descartadosIA/semEmail/rejeitados; aiUsed
-    const s = { found: items.length, novos: 0, duplicados: 0, descartadosIA: 0, semEmail: 0, rejeitados: 0, foraRegiao: 0, recrutadoresAdd: 0, aiUsed: 0 };
+    const s = { found: items.length, novos: 0, duplicados: 0, descartadosIA: 0, semEmail: 0, rejeitados: 0, foraRegiao: 0, recrutadoresAdd: 0, aiUsed: 0, ...(comIds ? { jobIds: [] } : {}) };
     let aiCalls = 0;
     for (const item of items) {
         const content = item.content || '';
@@ -398,8 +402,9 @@ export async function processarPosts(items, { region = 'global', excludeCountrie
         // O autor do post vira recrutador na base (e a vaga o liga → deixa de ser "órfão").
         const { id: recId, added } = await upsertRecruiterFromPost(authorUrl, authorName, f.company, f.email);
         if (added) s.recrutadoresAdd += 1;
-        const r = await insertJob({ f, content, postId, postedAt, recruiterId: recId });
+        const { r, id } = await insertJob({ f, content, postId, postedAt, recruiterId: recId, querId: comIds });
         if (r === 'new') s.novos += 1; else s.duplicados += 1;
+        if (comIds && id) s.jobIds.push(id);
 
         if (recId && postedAt) {
             await sql`update "Recruiters" set "LastPostDate" = greatest(coalesce("LastPostDate", to_timestamp(0)), ${postedAt}), "UpdatedAt" = now() where "Id" = ${recId}`;
@@ -424,6 +429,6 @@ export async function materializeJobFromPost(postId) {
     const f = deriveJobFields(post.Content || '', post.AiResult || null, { author: { name: post.Author } });
     if (!f.email) return { ok: false, reason: 'sem email no post' };
     const recId = await recruiterIdFor(post.AuthorUrl);
-    const r = await insertJob({ f, content: post.Content || '', postId: post.LinkedinId, postedAt: post.PostedAt, recruiterId: recId });
+    const { r } = await insertJob({ f, content: post.Content || '', postId: post.LinkedinId, postedAt: post.PostedAt, recruiterId: recId });
     return { ok: true, result: r };
 }

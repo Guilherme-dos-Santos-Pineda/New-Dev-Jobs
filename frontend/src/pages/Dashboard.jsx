@@ -9,6 +9,7 @@ import { scoreClass, gmailComposeUrl, LIMITE_URL, AREA_OPTIONS } from '../utils.
 import { haQuanto } from '../lib/tempo.js';
 import CartaoVagasLink from '../components/CartaoVagasLink.jsx';
 import CartaoAnaliseCv from '../components/CartaoAnaliseCv.jsx';
+import ColarLink from '../components/ColarLink.jsx';
 import WizardInicial from '../components/WizardInicial.jsx';
 import PerguntaRetorno from '../components/PerguntaRetorno.jsx';
 import { marcarVoltaParaVagas } from '../lib/voltarParaVagas.js';
@@ -90,7 +91,8 @@ export default function Dashboard() {
             // e o topo virava vaga de 135 dias). Até 02/12/2026 era por faixa (semana, mês,
             // resto) e, dentro dela, por compatibilidade: vaga de ontem ficava abaixo de uma
             // de 6 dias, e a lista parecia embaralhada (relato de pagante).
-            setLista((r.matches || []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.matchScore - a.matchScore));
+            // A vaga colada por link (ColarLink) fica no topo: foi a pessoa que trouxe.
+            setLista((r.matches || []).slice().sort((a, b) => (b.colada ? 1 : 0) - (a.colada ? 1 : 0) || new Date(b.createdAt) - new Date(a.createdAt) || b.matchScore - a.matchScore));
             setEstado({});
             setMostrar(POR_PAGINA);
         } catch (e) { toast.show(e.message, 'error'); setLista([]); }
@@ -342,6 +344,11 @@ export default function Dashboard() {
                 <CommunityBanner variant="button" style={{ marginBottom: 14 }} />
                 <CartaoVagasLink />
                 <CartaoAnaliseCv />
+                <ColarLink onVaga={(v) => {
+                    setBusca('');
+                    setLista((l) => [v, ...(l || []).filter((x) => String(x.id) !== String(v.id))]);
+                    setEstado((s) => { const n = { ...s }; delete n[v.id]; return n; });
+                }} />
 
                 {/* ---- As vagas ---- */}
                 {lista === null ? (
@@ -392,7 +399,7 @@ export default function Dashboard() {
                                 <div key={v.id} className={`vh-vaga ${st ? 'feita' : ''}`}>
                                     <div className="vh-linha">
                                         <button className="vh-info" onClick={() => abrirVaga(v.id)} aria-expanded={aberto}>
-                                            <span className="vh-titulo">{v.title || t('Vaga')}</span>
+                                            <span className="vh-titulo">{v.title || t('Vaga')}{v.colada && <span className="badge info vh-colada">{t('Você colou')}</span>}</span>
                                             <span className="vh-sub">
                                                 {[v.company, haQuanto(v.createdAt)].filter(Boolean).join(' · ')}
                                                 {' · '}<span className={`vh-match ${scoreClass(v.matchScore)}`}>{t('{n}% compatível', { n: v.matchScore })}</span>

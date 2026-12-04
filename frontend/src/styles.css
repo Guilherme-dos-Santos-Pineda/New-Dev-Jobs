@@ -2488,3 +2488,12 @@ button.link-sutil { background: none; border: 0; padding: 0; cursor: pointer; fo
     :root.neon .brand-word { animation: neon-pisca 6s infinite; }
     @keyframes neon-pisca { 0%, 92%, 100% { opacity: 1; } 93% { opacity: 0.45; } 94% { opacity: 1; } 96% { opacity: 0.6; } }
 }
+
+/* Colar link de vaga (ColarLink.jsx) */
+.colar-link { margin-bottom: 14px; padding: 14px 16px; }
+.colar-link-dica { font-size: 13px; margin: 2px 0 10px; }
+.colar-link-linha { display: flex; gap: 8px; }
+.colar-link-linha .input { flex: 1; min-width: 0; }
+.colar-link-aviso { margin-top: 10px; font-size: 13px; color: var(--muted, #8a8f98); }
+.colar-link-aviso.ok { color: var(--ok, #22c55e); }
+.vh-colada { margin-left: 8px; font-size: 11px; vertical-align: middle; }

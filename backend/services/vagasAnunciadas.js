@@ -38,6 +38,13 @@ export const BUSCAS = [
         titulos: ['Desenvolvedor .NET', '.NET Developer', 'Desenvolvedor C#', 'C# Developer', 'ASP.NET'],
     },
     {
+        // Pedido no grupo (03/12/2026): mais vaga de estágio e júnior. Na busca geral
+        // elas disputam o teto de 700 com as de pleno e sênior.
+        nome: 'estagio-junior-brasil', local: 'Brazil', descricao: false, max: 300,
+        titulos: ['Estágio', 'Estagiário', 'Desenvolvedor Júnior', 'Analista Júnior', 'Suporte Júnior',
+            'Assistente Júnior', 'Trainee', 'Estágio Administrativo', 'Estágio Financeiro', 'Estágio Marketing'],
+    },
+    {
         nome: 'ti-brasil', local: 'Brazil', descricao: false, max: 700,
         titulos: ['Desenvolvedor', 'Software Engineer', 'Back-end', 'Full Stack', 'Mobile Developer', 'Engenheiro de Dados',
             'Analista de Dados', 'QA', 'DevOps', 'Analista de Suporte', 'Analista de Sistemas', 'Product Owner',

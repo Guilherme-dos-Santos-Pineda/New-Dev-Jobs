@@ -18,70 +18,168 @@
     <meta name="twitter:image" content="https://newdevjobs.xyz/og-image.png">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
-    <link rel="stylesheet" href="base.css">
     <script>
         (function () {
             if (localStorage.getItem('theme') !== 'light') document.documentElement.classList.add('dark');
         })();
     </script>
-    <style>
-        .doc pre { background: var(--color-background-secondary, rgba(127,127,127,.08)); border: 1px solid var(--color-border-tertiary, rgba(127,127,127,.2)); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
-        .doc .selo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--color-accent-light); color: var(--color-accent); margin-bottom: 14px; }
-        .doc table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 18px; }
-        .doc td { padding: 8px 10px; border-bottom: 1px solid var(--color-border-tertiary, rgba(127,127,127,.2)); vertical-align: top; }
-        .doc td:first-child { white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+    /* Mesmo visual da landing (index.html): variáveis, barra de vidro, marca e rodapé.
+       Mudou o tema da landing? Mude aqui também. */
+    :root {
+        --color-bg: #F1F0EB; --color-bg-secondary: #E9E8E2; --color-surface: #FAF9F6;
+        --color-text: #101112; --color-text-secondary: #6E7175; --color-text-tertiary: #A6A9AC;
+        --color-border: #DCDBD4; --color-border-light: #E6E5DE;
+        --color-accent: #101112; --color-on-accent: #FAF9F6; --color-check: #14704A;
+        --fonte: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        --vidro-fundo: rgba(250, 249, 246, 0.55); --vidro-borda: rgba(20, 20, 20, 0.08); --vidro-brilho: rgba(255, 255, 255, 0.7); --vidro-luz: rgba(46, 204, 113, 0.38);
+    }
+    html.dark {
+        --color-bg: #0E0F10; --color-bg-secondary: #17181A; --color-surface: #141517;
+        --color-text: #F2F2F0; --color-text-secondary: #9A9D9F; --color-text-tertiary: #63666A;
+        --color-border: #26282A; --color-border-light: #1E2022;
+        --color-accent: #F2F2F0; --color-on-accent: #0E0F10; --color-check: #5FBF92;
+        --vidro-fundo: rgba(23, 25, 28, 0.5); --vidro-borda: rgba(255, 255, 255, 0.1); --vidro-brilho: rgba(255, 255, 255, 0.08); --vidro-luz: rgba(46, 204, 113, 0.26);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--fonte); color: var(--color-text); background: var(--color-bg); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    .lp { max-width: 1200px; margin: 0 auto; }
+    a { color: inherit; }
+
+    nav {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding: 14px 24px; position: sticky; top: 0; z-index: 50;
+        background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+        backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px);
+        border-bottom: 1px solid var(--color-border-light);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-mark-img { display: block; height: 24px; width: auto; box-sizing: content-box; background: #111214; padding: 4px 6px; border-radius: 9px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    html.dark .logo-mark-img { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+    .logo-name { font-size: 15px; font-weight: 500; color: var(--color-text); letter-spacing: -0.3px; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-size: 13.5px; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current] { color: var(--color-text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .theme-toggle {
+        background: var(--color-bg-secondary); border: 1px solid var(--color-border); color: var(--color-text);
+        cursor: pointer; width: 38px; height: 38px; border-radius: 3px; font-size: 16px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    html .theme-toggle .icon-sun { display: none; }
+    html.dark .theme-toggle .icon-sun { display: inline; }
+    html.dark .theme-toggle .icon-moon { display: none; }
+    .nav-cta {
+        background: var(--color-accent); color: var(--color-on-accent); padding: 9px 18px; font-size: 13.5px; font-weight: 500;
+        border-radius: 3px; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        nav {
+            top: 10px; margin: 10px 16px 0; border: 1px solid var(--vidro-borda); border-radius: 16px; background: var(--vidro-fundo);
+            -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
+            box-shadow: inset 0 1px 0 var(--vidro-brilho), 0 14px 34px -22px rgba(15, 23, 42, 0.5);
+        }
+    }
+
+    .doc { max-width: 760px; margin: 0 auto; padding: 64px 24px 40px; position: relative; isolation: isolate; }
+    .doc::before { content: ''; position: absolute; z-index: -1; width: 260px; height: 260px; right: -40px; top: 30px; border-radius: 50%; background: var(--vidro-luz); filter: blur(60px); pointer-events: none; }
+    .eyebrow { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .selo { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-check); background: var(--color-surface); }
+    h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 300; letter-spacing: -2.4px; line-height: 1.06; margin-bottom: 20px; }
+    h1 strong { font-weight: 600; }
+    .lead { font-size: 16px; line-height: 1.7; color: var(--color-text-secondary); margin-bottom: 40px; }
+    h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 300; letter-spacing: -1.2px; line-height: 1.15; margin: 44px 0 14px; }
+    p, li { font-size: 14.5px; line-height: 1.75; color: var(--color-text-secondary); }
+    p + p { margin-top: 10px; }
+    strong { color: var(--color-text); font-weight: 600; }
+    ul { padding-left: 18px; display: grid; gap: 6px; }
+    code { font-family: var(--mono); font-size: 13px; background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); padding: 1px 6px; border-radius: 4px; color: var(--color-text); }
+    pre {
+        font-family: var(--mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto;
+        background: var(--vidro-fundo); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 16px 18px; margin: 12px 0;
+        -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+        box-shadow: inset 0 1px 0 var(--vidro-brilho); color: var(--color-text);
+    }
+    .tabela { border: 1px solid var(--color-border-light); border-radius: 14px; overflow: hidden; background: var(--color-surface); margin-top: 12px; }
+    .tabela div { display: grid; grid-template-columns: 170px 1fr; gap: 14px; padding: 11px 16px; border-top: 1px solid var(--color-border-light); font-size: 14px; color: var(--color-text-secondary); }
+    .tabela div:first-child { border-top: none; }
+    .tabela code { background: none; border: none; padding: 0; }
+    .aviso { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 14px; padding: 16px 18px; margin-top: 28px; }
+    .aviso i { font-size: 20px; color: var(--color-check); margin-top: 2px; }
+    .aviso + .aviso { margin-top: 12px; }
+    .aviso a { text-underline-offset: 3px; }
+    .botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font-size: 14px; font-weight: 500; border-radius: 3px; text-decoration: none; }
+    .btn-p { background: var(--color-accent); color: var(--color-on-accent); }
+    .btn-s { border: 1px solid var(--color-border); color: var(--color-text); background: var(--color-surface); }
+
+    footer { border-top: 1px solid var(--color-border-light); padding: 26px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; max-width: 1120px; margin: 40px auto 0; }
+    .footer-logo { font-size: 13px; color: var(--color-text-secondary); }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { font-size: 12.5px; color: var(--color-text-tertiary); text-decoration: none; }
+    .footer-note { font-size: 11.5px; color: var(--color-text-tertiary); }
+
+    @media (max-width: 768px) {
+        nav { padding: 12px; top: 8px; margin: 8px 10px 0; }
+        .nav-links { display: none; }
+        .tabela div { grid-template-columns: 1fr; gap: 2px; }
+        footer { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 480px) { .logo-name { display: none; } }
+</style>
 </head>
 <body>
     <div class="lp">
         <nav>
-            <a class="logo" href="index.html">
-                <span class="logo-mark"><i class="ti ti-mail-forward"></i></span>
-                <span class="logo-name">newdevjobs</span>
+            <a class="logo" href="/">
+                <img class="logo-mark-img" src="marca.png" alt="" aria-hidden="true" width="34" height="24">
+                <span class="logo-name">New <b>Dev</b> Jobs</span>
             </a>
             <ul class="nav-links">
-                <li><a href="index.html#como-funciona">como funciona</a></li>
+                <li><a href="/#como-funciona">como funciona</a></li>
                 <li><a href="docs.html">documentação</a></li>
-                <li><a href="devs.html">para devs</a></li>
+                <li><a href="devs.html" aria-current="page">para devs</a></li>
+                <li><a href="https://chat.whatsapp.com/KqCxMcuoALJHXd9I9VA6KG" target="_blank" rel="noopener">comunidade</a></li>
             </ul>
             <div class="nav-actions">
                 <button class="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema">
                     <i class="ti ti-sun icon-sun"></i><i class="ti ti-moon icon-moon"></i>
                 </button>
-                <a class="nav-cta" href="/login"><i class="ti ti-login-2"></i> entrar</a>
+                <a class="nav-cta" href="/login"><i class="ti ti-login-2" aria-hidden="true"></i> entrar</a>
             </div>
         </nav>
 
         <article class="doc">
-            <div class="doc-eyebrow">para devs</div>
-            <span class="selo"><i class="ti ti-flask"></i> em teste fechado</span>
-            <h1>Ligue o New Dev Jobs <strong>na sua IA</strong></h1>
+            <div class="eyebrow">para devs <span class="selo"><i class="ti ti-flask"></i> em teste fechado</span></div>
+            <h1>Ligue o New Dev Jobs <strong>na sua IA.</strong></h1>
             <p class="lead">Um servidor MCP para o Claude, o Cursor ou qualquer cliente MCP. Sua IA lê as vagas do seu perfil, adapta o currículo para cada uma e manda pelo seu Gmail. Você aprova antes. Ela trabalha, você só diz "manda".</p>
 
-            <h2 id="exemplo">Na prática</h2>
+            <h2>Na prática</h2>
             <p>Você escreve no Claude:</p>
             <pre>Pega as 5 vagas de back-end de hoje no New Dev Jobs, adapta meu
 currículo para cada uma e me mostra o email antes de enviar.</pre>
-            <p>E ele lista as vagas, lê a descrição de cada uma, reescreve o seu currículo destacando o que a vaga pede (sem inventar nada) e te mostra o email. Você aprova, ele envia. Cada vaga recebe um currículo feito para ela, em PDF.</p>
+            <p>Ele lista as vagas, lê a descrição de cada uma, reescreve o seu currículo destacando o que a vaga pede (sem inventar nada) e te mostra o email. Você aprova, ele envia. Cada vaga recebe um currículo feito para ela, em PDF.</p>
 
-            <h2 id="ferramentas">O que a sua IA consegue fazer</h2>
-            <table>
-                <tr><td>minhas_vagas</td><td>As vagas com email que combinam com o seu perfil, por data ou compatibilidade</td></tr>
-                <tr><td>ver_vaga</td><td>A descrição completa de uma vaga</td></tr>
-                <tr><td>vagas_por_link</td><td>As vagas sem email, para se candidatar pelo link</td></tr>
-                <tr><td>colar_link</td><td>Lê uma vaga do LinkedIn que você achou</td></tr>
-                <tr><td>meu_curriculo</td><td>O seu currículo e o que você procura</td></tr>
-                <tr><td>previa_email</td><td>Como fica o email, com assunto e texto editáveis</td></tr>
-                <tr><td>enviar_curriculo</td><td>Envia pelo seu Gmail, com um currículo sob medida para a vaga</td></tr>
-                <tr><td>enviadas</td><td>Tudo o que você já mandou</td></tr>
-                <tr><td>minha_cota</td><td>Quantos envios ainda cabem hoje</td></tr>
-            </table>
+            <h2>O que a sua IA consegue fazer</h2>
+            <div class="tabela">
+                <div><code>minhas_vagas</code><span>As vagas com email que combinam com o seu perfil, por data ou compatibilidade</span></div>
+                <div><code>ver_vaga</code><span>A descrição completa de uma vaga</span></div>
+                <div><code>vagas_por_link</code><span>As vagas sem email, para se candidatar pelo link</span></div>
+                <div><code>colar_link</code><span>Lê uma vaga do LinkedIn que você achou</span></div>
+                <div><code>meu_curriculo</code><span>O seu currículo e o que você procura</span></div>
+                <div><code>previa_email</code><span>Como fica o email, com assunto e texto editáveis</span></div>
+                <div><code>enviar_curriculo</code><span>Envia pelo seu Gmail, com um currículo sob medida para a vaga</span></div>
+                <div><code>enviadas</code><span>Tudo o que você já mandou</span></div>
+                <div><code>minha_cota</code><span>Quantos envios ainda cabem hoje</span></div>
+            </div>
 
-            <h2 id="regras">As regras não mudam</h2>
+            <h2>As regras não mudam</h2>
             <ul>
                 <li><strong>Nada sai sem você aprovar:</strong> o envio só acontece quando você confirma na conversa.</li>
                 <li><strong>Mesma cota do app:</strong> a IA não manda 500 currículos por dia. Spam continua sendo spam, mesmo feito por robô educado.</li>
@@ -90,31 +188,33 @@ currículo para cada uma e me mostra o email antes de enviar.</pre>
                 <li><strong>A chave é sua:</strong> pessoal, revogável, e só enxerga a sua conta.</li>
             </ul>
 
-            <h2 id="conectar">Como conectar</h2>
+            <h2>Como conectar</h2>
             <p>No Claude Code, um comando:</p>
             <pre>claude mcp add --transport http newdevjobs https://newdevjobs.xyz/api/mcp \
   --header "Authorization: Bearer SUA_CHAVE"</pre>
             <p>No Cursor e em outros clientes, use o mesmo endereço (<code>https://newdevjobs.xyz/api/mcp</code>) com a chave no cabeçalho <code>Authorization</code>.</p>
 
-            <div class="note"><i class="ti ti-lock"></i><span><strong>Por enquanto está em teste fechado.</strong> A chave ainda não sai pelo app. Quer testar? Chama a gente na <a href="https://chat.whatsapp.com/KqCxMcuoALJHXd9I9VA6KG" target="_blank" rel="noopener">comunidade do WhatsApp</a> e fala que é dev.</span></div>
-
-            <div class="note" style="margin-top:14px"><i class="ti ti-rocket"></i><span>Ainda não tem conta? <a href="/signup">Crie grátis</a>, monte o perfil e anexe o currículo: é isso que a sua IA vai usar.</span></div>
+            <div class="aviso"><i class="ti ti-lock"></i><p><strong>Por enquanto está em teste fechado.</strong> A chave ainda não sai pelo app. Quer testar? Chama a gente na comunidade do WhatsApp e fala que é dev.</p></div>
+            <div class="botoes">
+                <a class="btn btn-p" href="https://chat.whatsapp.com/KqCxMcuoALJHXd9I9VA6KG" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> quero testar</a>
+                <a class="btn btn-s" href="/signup"><i class="ti ti-user-plus"></i> criar conta grátis</a>
+            </div>
         </article>
 
         <footer>
-            <span class="footer-logo">newdevjobs</span>
-            <div class="footer-links">
+            <span class="footer-logo">New Dev Jobs</span>
+            <span class="footer-links">
                 <a href="docs.html">documentação</a>
-                <a href="devs.html">para devs</a>
+                <a href="devs.html">para devs (MCP)</a>
                 <a href="termos.html">termos de uso</a>
                 <a href="privacidade.html">privacidade</a>
-            </div>
+            </span>
+            <span class="footer-note">um produto da <a href="https://newdev.com.br/?utm_source=newdevjobs&amp;utm_medium=landing" target="_blank" rel="noopener">New Dev</a> · 2026</span>
         </footer>
     </div>
     <script>
         function toggleTheme() {
-            const h = document.documentElement;
-            const dark = h.classList.toggle('dark');
+            const dark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('theme', dark ? 'dark' : 'light');
         }
     </script>

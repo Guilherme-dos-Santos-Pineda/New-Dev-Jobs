@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Dev Jobs para devs | MCP e API</title>
+    <meta name="description" content="Ligue o New Dev Jobs no Claude, no Cursor ou no ChatGPT: sua IA lê as vagas, adapta o currículo para cada uma e envia pelo seu Gmail, com a sua aprovação.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://newdevjobs.xyz/devs.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="New Dev Jobs">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="New Dev Jobs para devs | MCP e API">
+    <meta property="og:description" content="Sua IA lê as vagas, adapta o currículo para cada uma e envia pelo seu Gmail. Com a sua aprovação.">
+    <meta property="og:url" content="https://newdevjobs.xyz/devs.html">
+    <meta property="og:image" content="https://newdevjobs.xyz/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://newdevjobs.xyz/og-image.png">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="base.css">
+    <script>
+        (function () {
+            if (localStorage.getItem('theme') !== 'light') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        .doc pre { background: var(--color-background-secondary, rgba(127,127,127,.08)); border: 1px solid var(--color-border-tertiary, rgba(127,127,127,.2)); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+        .doc .selo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--color-accent-light); color: var(--color-accent); margin-bottom: 14px; }
+        .doc table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 18px; }
+        .doc td { padding: 8px 10px; border-bottom: 1px solid var(--color-border-tertiary, rgba(127,127,127,.2)); vertical-align: top; }
+        .doc td:first-child { white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="lp">
+        <nav>
+            <a class="logo" href="index.html">
+                <span class="logo-mark"><i class="ti ti-mail-forward"></i></span>
+                <span class="logo-name">newdevjobs</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#como-funciona">como funciona</a></li>
+                <li><a href="docs.html">documentação</a></li>
+                <li><a href="devs.html">para devs</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema">
+                    <i class="ti ti-sun icon-sun"></i><i class="ti ti-moon icon-moon"></i>
+                </button>
+                <a class="nav-cta" href="/login"><i class="ti ti-login-2"></i> entrar</a>
+            </div>
+        </nav>
+
+        <article class="doc">
+            <div class="doc-eyebrow">para devs</div>
+            <span class="selo"><i class="ti ti-flask"></i> em teste fechado</span>
+            <h1>Ligue o New Dev Jobs <strong>na sua IA</strong></h1>
+            <p class="lead">Um servidor MCP para o Claude, o Cursor ou qualquer cliente MCP. Sua IA lê as vagas do seu perfil, adapta o currículo para cada uma e manda pelo seu Gmail. Você aprova antes. Ela trabalha, você só diz "manda".</p>
+
+            <h2 id="exemplo">Na prática</h2>
+            <p>Você escreve no Claude:</p>
+            <pre>Pega as 5 vagas de back-end de hoje no New Dev Jobs, adapta meu
+currículo para cada uma e me mostra o email antes de enviar.</pre>
+            <p>E ele lista as vagas, lê a descrição de cada uma, reescreve o seu currículo destacando o que a vaga pede (sem inventar nada) e te mostra o email. Você aprova, ele envia. Cada vaga recebe um currículo feito para ela, em PDF.</p>
+
+            <h2 id="ferramentas">O que a sua IA consegue fazer</h2>
+            <table>
+                <tr><td>minhas_vagas</td><td>As vagas com email que combinam com o seu perfil, por data ou compatibilidade</td></tr>
+                <tr><td>ver_vaga</td><td>A descrição completa de uma vaga</td></tr>
+                <tr><td>vagas_por_link</td><td>As vagas sem email, para se candidatar pelo link</td></tr>
+                <tr><td>colar_link</td><td>Lê uma vaga do LinkedIn que você achou</td></tr>
+                <tr><td>meu_curriculo</td><td>O seu currículo e o que você procura</td></tr>
+                <tr><td>previa_email</td><td>Como fica o email, com assunto e texto editáveis</td></tr>
+                <tr><td>enviar_curriculo</td><td>Envia pelo seu Gmail, com um currículo sob medida para a vaga</td></tr>
+                <tr><td>enviadas</td><td>Tudo o que você já mandou</td></tr>
+                <tr><td>minha_cota</td><td>Quantos envios ainda cabem hoje</td></tr>
+            </table>
+
+            <h2 id="regras">As regras não mudam</h2>
+            <ul>
+                <li><strong>Nada sai sem você aprovar:</strong> o envio só acontece quando você confirma na conversa.</li>
+                <li><strong>Mesma cota do app:</strong> a IA não manda 500 currículos por dia. Spam continua sendo spam, mesmo feito por robô educado.</li>
+                <li><strong>Um currículo por recrutador:</strong> a mesma trava do app, para ninguém marcar você como spam.</li>
+                <li><strong>A IA não inventa:</strong> ela reorganiza o que já está no seu currículo. Empresa, cargo, data e tecnologia que você não tem ficam de fora.</li>
+                <li><strong>A chave é sua:</strong> pessoal, revogável, e só enxerga a sua conta.</li>
+            </ul>
+
+            <h2 id="conectar">Como conectar</h2>
+            <p>No Claude Code, um comando:</p>
+            <pre>claude mcp add --transport http newdevjobs https://newdevjobs.xyz/api/mcp \
+  --header "Authorization: Bearer SUA_CHAVE"</pre>
+            <p>No Cursor e em outros clientes, use o mesmo endereço (<code>https://newdevjobs.xyz/api/mcp</code>) com a chave no cabeçalho <code>Authorization</code>.</p>
+
+            <div class="note"><i class="ti ti-lock"></i><span><strong>Por enquanto está em teste fechado.</strong> A chave ainda não sai pelo app. Quer testar? Chama a gente na <a href="https://chat.whatsapp.com/KqCxMcuoALJHXd9I9VA6KG" target="_blank" rel="noopener">comunidade do WhatsApp</a> e fala que é dev.</span></div>
+
+            <div class="note" style="margin-top:14px"><i class="ti ti-rocket"></i><span>Ainda não tem conta? <a href="/signup">Crie grátis</a>, monte o perfil e anexe o currículo: é isso que a sua IA vai usar.</span></div>
+        </article>
+
+        <footer>
+            <span class="footer-logo">newdevjobs</span>
+            <div class="footer-links">
+                <a href="docs.html">documentação</a>
+                <a href="devs.html">para devs</a>
+                <a href="termos.html">termos de uso</a>
+                <a href="privacidade.html">privacidade</a>
+            </div>
+        </footer>
+    </div>
+    <script>
+        function toggleTheme() {
+            const h = document.documentElement;
+            const dark = h.classList.toggle('dark');
+            localStorage.setItem('theme', dark ? 'dark' : 'light');
+        }
+    </script>
+</body>
+</html>

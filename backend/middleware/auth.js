@@ -1,6 +1,8 @@
 import sql from '../lib/sql.js';
 import { config } from '../config.js';
 import { supabaseAdmin } from '../lib/supabaseAdmin.js';
+import { ehChaveDaApi } from '../services/apiChaveLogic.js';
+import { usuarioDaChave } from '../services/apiChave.js';
 
 // =========================
 // Auth via Supabase (JWT no header Authorization: Bearer <access_token>)
@@ -81,7 +83,11 @@ export async function attachUser(req, _res, next) {
     try {
         const header = req.headers.authorization || '';
         const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-        if (token && supabaseAdmin && !foiDeslogado(token)) {
+        // Chave pessoal da API / MCP (services/apiChave.js): não passa pelo Supabase.
+        if (ehChaveDaApi(token)) {
+            const user = await usuarioDaChave(token);
+            if (user) { req.user = user; req.viaApi = true; }
+        } else if (token && supabaseAdmin && !foiDeslogado(token)) {
             let authUser;
             const cached = cache.get(token);
             if (cached && cached.exp > Date.now()) {

@@ -29,6 +29,7 @@ import analiseCvRoutes from './routes/analiseCv.js';
 import cvVersoesRoutes from './routes/cvVersoes.js';
 import indicacaoRoutes from './routes/indicacao.js';
 import pushRoutes from './routes/push.js';
+import mcpRoutes from './routes/mcp.js';
 import { iniciarGravacaoDeVisitas, gravarVisitas } from './services/indicacao.js';
 import { getBoss } from './lib/boss.js';
 import { startWorker } from './worker.js';
@@ -109,6 +110,7 @@ app.use('/api/curriculo/analise', analiseCvRoutes);
 app.use('/api/curriculo/versoes', cvVersoesRoutes);
 app.use('/api/indicacao', indicacaoRoutes);
 app.use('/api/push', pushRoutes);
+app.use('/api/mcp', mcpRoutes); // MCP com a chave pessoal (teste, só o dono)
 
 // 404 para rotas /api desconhecidas
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota não encontrada' }));

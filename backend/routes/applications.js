@@ -13,6 +13,7 @@ import { linkDoPost, buscaDoPost } from '../services/linkDoPost.js';
 import { avisarEmailVoltou } from '../services/emailVoltou.js';
 import { opcoesDeBloqueio, aplicarBloqueio } from '../services/bloquearRecrutadorLogic.js';
 import { config } from '../config.js';
+import { formaDoCurriculo, curriculoTemConteudo } from '../services/analiseCvLogic.js';
 
 const router = Router();
 
@@ -170,6 +171,12 @@ router.post('/', requireAuth, async (req, res) => {
     if (!jobId) return res.status(400).json({ error: 'jobId é obrigatório' });
     const { editado, erro } = emailEditado(req.body);
     if (erro) return res.status(400).json({ error: erro });
+    // Currículo sob medida para esta vaga: só pela chave da API / MCP (teste).
+    let sobMedida = null;
+    if (req.viaApi && req.body?.curriculo) {
+        sobMedida = formaDoCurriculo(req.body.curriculo, { semVazios: true });
+        if (!curriculoTemConteudo(sobMedida)) return res.status(400).json({ error: 'O currículo veio vazio: mande ao menos resumo, experiência ou formação.' });
+    }
     const uid = String(req.user.Id);
     if (enviando.has(uid)) return res.status(429).json({ error: 'Espere o envio anterior terminar.' });
     enviando.add(uid);
@@ -187,7 +194,7 @@ router.post('/', requireAuth, async (req, res) => {
         if (uso.remainingToday <= 0) return res.status(429).json({ error: avisoDoLimite(uso.dailyLimit) });
         const noFeed = (await getMatches(req.user.Id)).some((m) => String(m.id) === String(jobId));
         if (!noFeed) return res.status(403).json({ error: 'Esta vaga não está entre as suas.' });
-        const r = await applyToJob(req.user.Id, jobId, editado);
+        const r = await applyToJob(req.user.Id, jobId, editado, { sobMedida });
         if (r.skipped) {
             const erros = { recrutador: 'Você já mandou currículo para este recrutador nos últimos 30 dias.', bloqueada: 'Esta vaga é de uma empresa que você bloqueou.' };
             return res.status(409).json({ error: erros[r.motivo] || 'Você já se candidatou a esta vaga' });

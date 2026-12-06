@@ -6,6 +6,7 @@ import { sendApplicationEmail } from './mailer.js';
 import { remetente } from './nomeUsuario.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
 import { versaoParaEnvio } from './cvVersoes.js';
+import { curriculoEmPdf, nomeDoAnexo } from './cvPdf.js';
 import { resolveTemplate } from '../routes/templates.js';
 import { invalidateMatches, bloqueadaPeloUsuario } from './jobsQuery.js';
 import { jaContatado, enderecos } from './mesmoRecrutador.js';
@@ -37,7 +38,9 @@ export async function assertCanSend(userId) {
  * @returns { applicationId, skipped }
  */
 // `editado` ({ subject, body }) vale só para este envio: ver services/emailEditado.js.
-export async function applyToJob(userId, jobId, editado = null) {
+// `sobMedida` (só pela API / MCP, teste de 06/12/2026): um currículo feito para ESTA
+// vaga, no formato das versões da IA, vira o PDF anexado no lugar do perfil.
+export async function applyToJob(userId, jobId, editado = null, { sobMedida = null } = {}) {
     const { user, profile } = await assertCanSend(userId);
     const [job] = await sql`select j.*, r."Name" as "AutorNome" from "Jobs" j left join "Recruiters" r on r."Id" = j."RecruiterId" where j."Id" = ${jobId}`;
     if (!job) throw new ApplyError('Vaga não encontrada', 404);
@@ -71,7 +74,9 @@ export async function applyToJob(userId, jobId, editado = null) {
     const rendered = renderEmail({ subjectTemplate: tpl.subject, bodyTemplate: tpl.body, user, profile, job, lang });
 
     // Plano com IA e versão aprovada para este tipo de vaga: vai a versão (cvVersoes.js).
-    const versao = await versaoParaEnvio(user, job);
+    const versao = sobMedida
+        ? { buffer: await curriculoEmPdf(sobMedida, { lang }), filename: nomeDoAnexo(sobMedida.nome || user.Name), versaoId: null, area: 'vaga', nome: 'Sob medida (MCP)' }
+        : await versaoParaEnvio(user, job);
     const cvBuffer = versao ? versao.buffer : await getCvBuffer(profile.CvPath);
     const nomeDoArquivo = versao ? versao.filename : profile.CvName;
     if (versao) console.log(`📎 envio com a versão ${versao.versaoId} (${versao.area}) do currículo, user ${userId}`);

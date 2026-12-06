@@ -27,8 +27,8 @@ test('texto grande demais é recusado', () => {
 
 test('o envio usa o texto editado, e só nele', async () => {
     const sender = await readFile(new URL('../services/sender.js', import.meta.url), 'utf8');
-    assert.match(sender, /export async function applyToJob\(userId, jobId, editado = null\)/);
+    assert.match(sender, /export async function applyToJob\(userId, jobId, editado = null[,)]/);
     assert.match(sender, /editado \? \{ subject: editado\.subject, body: editado\.body \} : await resolveTemplate/);
     const rota = await readFile(new URL('../routes/applications.js', import.meta.url), 'utf8');
-    assert.match(rota, /applyToJob\(req\.user\.Id, jobId, editado\)/);
+    assert.match(rota, /applyToJob\(req\.user\.Id, jobId, editado[,)]/);
 });

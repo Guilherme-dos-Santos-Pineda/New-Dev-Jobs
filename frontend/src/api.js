@@ -150,10 +150,23 @@ export const api = {
         return request('GET', `/applications${qs ? `?${qs}` : ''}`);
     },
     // editado ({ subject, body }): só para este envio, o modelo do perfil não muda.
-    apply: (jobId, editado) => request('POST', '/applications', { jobId, ...(editado || {}) }),
+    // perfilId: de qual perfil sai o envio (segundo perfil, plano pago); null = o principal.
+    apply: (jobId, editado, perfilId = null) => request('POST', '/applications', { jobId, ...(editado || {}), ...(perfilId ? { perfilId } : {}) }),
 
     // jobs matches + fila de envio
-    getMatches: () => request('GET', '/jobs/matches'),
+    getMatches: (perfilId = null) => request('GET', `/jobs/matches${perfilId ? `?perfil=${encodeURIComponent(perfilId)}` : ''}`),
+    // Segundo perfil (plano pago): mesmo formato de /profile ({ profile }).
+    perfis: () => request('GET', '/perfis'),
+    criarPerfil: (nome) => request('POST', '/perfis', { nome }),
+    getPerfil: (id) => request('GET', `/perfis/${encodeURIComponent(id)}`),
+    updatePerfil: (id, data) => request('PUT', `/perfis/${encodeURIComponent(id)}`, data),
+    renomearPrincipal: (nome) => request('PUT', '/perfis/principal', { nome }),
+    apagarPerfilExtra: (id) => request('DELETE', `/perfis/${encodeURIComponent(id)}`),
+    uploadCvPerfil: (id, file) => {
+        const fd = new FormData();
+        fd.append('cv', file);
+        return request('POST', `/perfis/${encodeURIComponent(id)}/cv`, fd, { isForm: true });
+    },
     vagasPorLink: (filtros = {}) => {
         const qs = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v)).toString();
         return request('GET', `/jobs/links${qs ? `?${qs}` : ''}`);
@@ -200,7 +213,7 @@ export const api = {
     // "Algum recrutador te respondeu?": resposta é nada, sim ou emprego.
     retorno: () => request('GET', '/retorno'),
     responderRetorno: (resposta) => request('POST', '/retorno', { resposta }),
-    queueStart: (mode, jobIds) => request('POST', '/queue', { mode, jobIds }),
+    queueStart: (mode, jobIds, perfilId = null) => request('POST', '/queue', { mode, jobIds, ...(perfilId ? { perfilId } : {}) }),
     queueStatus: () => request('GET', '/queue'),
     queueStop: () => request('POST', '/queue/stop'),
 

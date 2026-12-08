@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import sql from '../lib/sql.js';
 import { requireAuth } from '../middleware/auth.js';
-import { getMatches, shapeJob, countCandidatable } from '../services/jobsQuery.js';
+import { getMatches, getMatchesTodos, shapeJob, countCandidatable } from '../services/jobsQuery.js';
+import { perfilDoUsuario } from '../services/perfis.js';
 import { composeForJob, ComposeError } from '../services/compose.js';
 import { semContato } from '../services/highlights.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
@@ -41,7 +42,10 @@ const PREVIEW_CHARS = 400;
 
 // GET /api/jobs/matches  — vagas candidatáveis (filtros + com email + não enviadas)
 router.get('/matches', requireAuth, porConta, async (req, res) => {
-    const matches = await getMatches(req.user.Id);
+    // ?perfil=<id>: o feed do segundo perfil (perfis.js). Perfil de outra pessoa ou
+    // com o plano vencido devolve lista vazia, nunca o feed do principal.
+    const perfil = /^\d{1,12}$/.test(String(req.query.perfil || '')) ? String(req.query.perfil) : null;
+    const matches = await getMatches(req.user.Id, perfil);
     // Quantas vagas (com email, não enviadas) existem ignorando os filtros do perfil,
     // para explicar ao usuário quando os filtros estão escondendo vagas.
     //
@@ -166,13 +170,17 @@ router.get('/:id', requireAuth, async (req, res) => {
     if (!/^\d{1,12}$/.test(String(req.params.id))) return res.status(404).json({ error: 'Vaga não encontrada' });
     if (contarDetalhe(req.user)) return res.status(429).json({ error: 'Muitas vagas abertas hoje. Tente amanhã.' });
     const appliedRows = await sql`select "JobId" from "Applications" where "UserId" = ${req.user.Id}`;
-    const noFeed = (await getMatches(req.user.Id)).map((m) => m.id);
+    // Vaga de qualquer um dos perfis da pessoa (o segundo perfil também é dela).
+    const todas = await getMatchesTodos(req.user.Id);
+    const noFeed = todas.map((m) => m.id);
     if (!podeVerVaga(req.params.id, { noFeed, enviadas: appliedRows.map((r) => r.JobId) })) {
         return res.status(404).json({ error: 'Vaga não encontrada' });
     }
     const [job] = await sql`select * from "Jobs" where "Id" = ${req.params.id}`;
     if (!job) return res.status(404).json({ error: 'Vaga não encontrada' });
-    const [profile] = await sql`select * from "Profiles" where "UserId" = ${req.user.Id}`;
+    // O match é o do perfil em que a vaga apareceu.
+    const doPerfil = todas.find((m) => String(m.id) === String(req.params.id))?.perfilId || null;
+    const profile = await perfilDoUsuario(req.user.Id, doPerfil);
     const appliedSet = new Set(appliedRows.map((r) => r.JobId));
     // Segurança: NUNCA devolve o email de contato; no plano free também oculta a
     // descrição (o post traz o email no texto). Mesmo critério do /matches.

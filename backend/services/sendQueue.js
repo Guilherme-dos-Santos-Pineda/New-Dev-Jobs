@@ -21,12 +21,15 @@ const SEND_OPTS = { retryLimit: 3, retryDelay: 60, retryBackoff: true, expireInS
 
 // Monta o plano de envio: espaçamento cumulativo em JS (o 1º é imediato).
 // Puro/testável — recebe o relógio e a função de gap (deterministas no teste).
+// Cada item é um id ou { id, perfilId } (segundo perfil, perfis.js).
 export function buildSendPlan(userId, jobIds, now = Date.now(), gapFn = gapSeconds) {
     let cumulative = 0;
-    return jobIds.map((jid) => {
+    return jobIds.map((item) => {
         const startAfter = cumulative;
         cumulative += gapFn();
-        return { UserId: userId, JobId: jid, Status: 'queued', ScheduledAt: new Date(now + startAfter * 1000), _startAfter: startAfter };
+        const jid = typeof item === 'object' && item !== null ? item.id : item;
+        const perfilId = typeof item === 'object' && item?.perfilId ? Number(item.perfilId) : null;
+        return { UserId: userId, JobId: jid, PerfilId: perfilId, Status: 'queued', ScheduledAt: new Date(now + startAfter * 1000), _startAfter: startAfter };
     });
 }
 
@@ -54,7 +57,7 @@ export async function enqueue(userId, jobIds) {
     // Grava o lote em UMA query (novo lote substitui o anterior).
     const rows = await sql.begin(async (tx) => {
         await tx`delete from "SendQueue" where "UserId" = ${userId}`;
-        return tx`insert into "SendQueue" ${tx(plan.map(({ _startAfter, ...r }) => r), 'UserId', 'JobId', 'Status', 'ScheduledAt')} returning "Id", "JobId"`;
+        return tx`insert into "SendQueue" ${tx(plan.map(({ _startAfter, ...r }) => r), 'UserId', 'JobId', 'PerfilId', 'Status', 'ScheduledAt')} returning "Id", "JobId"`;
     });
 
     const boss = await getBoss();
@@ -90,6 +93,6 @@ export async function getStatus(userId) {
 
     return {
         total: rows.length, sent, failed, skipped, pending, active, nextInSeconds,
-        items: rows.map((r) => ({ jobId: r.JobId, status: r.Status, error: r.Error, sentAt: r.SentAt })),
+        items: rows.map((r) => ({ jobId: r.JobId, status: r.Status, error: r.Error, sentAt: r.SentAt, perfilId: r.PerfilId ? String(r.PerfilId) : null })),
     };
 }

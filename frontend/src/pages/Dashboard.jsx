@@ -19,6 +19,7 @@ import AvisoPoucaVaga from '../components/AvisoPoucaVaga.jsx';
 import OfertaPlano, { diaDoFim } from '../components/OfertaPlano.jsx';
 import Notificacoes from '../components/Notificacoes.jsx';
 import AutoEnvio from '../components/AutoEnvio.jsx';
+import PerfisSeletor from '../components/PerfisSeletor.jsx';
 import { PLANOS_PAGOS_ATIVOS } from '../lib/flags.js';
 
 // =========================
@@ -83,9 +84,27 @@ export default function Dashboard() {
     const poll = useRef(null);
     const estavaEnviando = useRef(false);
 
+    // Segundo perfil (plano pago): qual feed a pessoa está vendo. O envio sai por ele.
+    const [perfis, setPerfis] = useState(null);
+    const [perfilVer, setPerfilVer] = useState(() => { try { return localStorage.getItem('vagasPerfil') || null; } catch { return null; } });
+    function verPerfil(id) {
+        if (String(id || '') === String(perfilVer || '')) return;
+        setLista(null);
+        setPerfilVer(id || null);
+        try { id ? localStorage.setItem('vagasPerfil', id) : localStorage.removeItem('vagasPerfil'); } catch { /* vale só agora */ }
+    }
+    useEffect(() => {
+        api.perfis().then((r) => {
+            setPerfis(r);
+            // Perfil apagado ou plano vencido: volta para o principal.
+            if (perfilVer && !(r.extra?.ativo && String(r.extra.id) === String(perfilVer))) verPerfil(null);
+        }).catch(() => { if (perfilVer) verPerfil(null); });
+    }, []);
+    const extraVendo = perfilVer && perfis?.extra?.ativo && String(perfis.extra.id) === String(perfilVer) ? perfis.extra : null;
+
     async function carregar() {
         try {
-            const r = await api.getMatches();
+            const r = await api.getMatches(perfilVer);
             // Mais recente primeiro, pela data de verdade (a API ordena só por compatibilidade,
             // e o topo virava vaga de 135 dias). Até 02/12/2026 era por faixa (semana, mês,
             // resto) e, dentro dela, por compatibilidade: vaga de ontem ficava abaixo de uma
@@ -96,7 +115,7 @@ export default function Dashboard() {
             setMostrar(POR_PAGINA);
         } catch (e) { toast.show(e.message, 'error'); setLista([]); }
     }
-    useEffect(() => { if (!mostraWizard && profData) carregar(); }, [mostraWizard, !!profData]);
+    useEffect(() => { if (!mostraWizard && profData) carregar(); }, [mostraWizard, !!profData, perfilVer]);
     useEffect(() => {
         api.jobFeedbackMine().then((r) => {
             setFeedbackLigado(!!r.disponivel);
@@ -130,7 +149,7 @@ export default function Dashboard() {
     const restam = Math.max(0, user?.usage?.remainingToday ?? 0);
     const limite = user?.usage?.dailyLimit ?? 0;
     const conectado = !!user?.googleConnected;
-    const temCv = !!user?.hasCv;
+    const temCv = extraVendo ? !!extraVendo.perfil?.cvName : !!user?.hasCv;
     const envioDireto = conectado && temCv && !!user?.planLimits?.allowManual;
     const boas = (lista || []).filter((v) => v.matchScore >= MIN_AUTO && !estado[v.id]);
     const quantasAuto = Math.min(restam, boas.length);
@@ -150,8 +169,8 @@ export default function Dashboard() {
             // ela (planos pagos ligados, plano grátis), o servidor escolhe sozinho
             // pela mesma regra (recentes, depois compatibilidade).
             const ids = boas.slice(0, quantasAuto).map((v) => v.id);
-            if (user?.planLimits?.allowManual) await api.queueStart('manual', ids);
-            else await api.queueStart('auto');
+            if (user?.planLimits?.allowManual) await api.queueStart('manual', ids, perfilVer);
+            else await api.queueStart('auto', undefined, perfilVer);
             setEstado((s) => ({ ...s, ...Object.fromEntries(ids.map((id) => [id, 'fila'])) }));
             toast.show(t('Pronto. Seu currículo vai sair para {n} vagas, uma a cada 1 ou 2 minutos.', { n: ids.length }));
             acompanhar();
@@ -183,7 +202,7 @@ export default function Dashboard() {
         const aba = envioDireto ? null : window.open('', '_blank');
         try {
             if (envioDireto) {
-                await api.apply(vaga.id, editado);
+                await api.apply(vaga.id, editado, perfilVer);
                 setEstado((s) => ({ ...s, [vaga.id]: 'enviado' }));
                 toast.show(t('Currículo enviado para {empresa}.', { empresa: vaga.company || t('o recrutador') }));
             } else {
@@ -220,7 +239,7 @@ export default function Dashboard() {
         if (!vaga) return;
         setPrevia({ vaga, dados: null });
         try {
-            const { preview } = await api.previewApplication({ jobId: vaga.id });
+            const { preview } = await api.previewApplication({ jobId: vaga.id, ...(perfilVer ? { perfilId: perfilVer } : {}) });
             setPrevia((p) => (p?.vaga?.id === vaga.id ? { ...p, dados: preview } : p));
         } catch (e) { setPrevia((p) => (p?.vaga?.id === vaga.id ? { ...p, erro: e.message } : p)); }
     }
@@ -258,6 +277,7 @@ export default function Dashboard() {
             )}
 
             {!mostraWizard && (<>
+                <PerfisSeletor dados={perfis} ativo={extraVendo ? extraVendo.id : null} onTrocar={verPerfil} soAtivos />
                 {erroFila && (
                     <div className="card vh-retorno">
                         <div className="vh-retorno-txt">
@@ -309,7 +329,7 @@ export default function Dashboard() {
                             <div className="vh-hero-titulo">{t('Falta só o seu currículo')}</div>
                             <div className="vh-hero-sub">{t('Ele vai anexado em cada email. É um PDF, leva 10 segundos.')}</div>
                         </div>
-                        <Link className="btn primary vh-hero-btn" to="/app/perfil"><i className="ti ti-file-upload" /> {t('Anexar currículo')}</Link>
+                        <Link className="btn primary vh-hero-btn" to={extraVendo ? `/app/perfil?perfil=${encodeURIComponent(extraVendo.id)}` : '/app/perfil'}><i className="ti ti-file-upload" /> {t('Anexar currículo')}</Link>
                     </>) : quantasAuto > 0 ? (<>
                         <div className="vh-hero-txt">
                             <div className="vh-hero-titulo">{t('Mandar meu currículo para as {n} melhores vagas de hoje', { n: quantasAuto })}</div>

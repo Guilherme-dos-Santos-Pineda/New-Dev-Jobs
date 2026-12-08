@@ -3,7 +3,7 @@ import { computeMatch } from './matching.js';
 import { renderEmail } from './templates.js';
 import { idiomaDaVaga } from './classify.js';
 import { resolveTemplate } from '../routes/templates.js';
-import { getMatches, invalidateMatches } from './jobsQuery.js';
+import { getMatchesTodos, invalidateMatches } from './jobsQuery.js';
 import { planOf, avisoDoLimite } from '../config/plans.js';
 import { decideCompose } from './composeLogic.js';
 import { limiteComBonus } from './indicacaoLogic.js';
@@ -35,7 +35,8 @@ export async function composeForJob(userId, jobId, planName) {
     // A vaga tem de estar no feed DESTE usuário. `getMatches` já aplica os
     // filtros do perfil e exclui o que ele candidatou; sem esta checagem o
     // endpoint viraria "me dê o contato de qualquer vaga da base".
-    const matches = await getMatches(userId);
+    // Vaga de qualquer um dos perfis (o segundo perfil também é da pessoa).
+    const matches = await getMatchesTodos(userId);
     // Id de bigint volta como string no porsager: comparar como string.
     const alvo = matches.find((m) => String(m.id) === String(jobId));
 

@@ -18,6 +18,8 @@ const MIN_AUTO_MATCH = MATCH_MINIMO;
 const queueSchema = z.object({
     mode: z.enum(['auto', 'manual']).optional(),
     jobIds: z.array(z.coerce.number().int().positive()).max(500).optional(),
+    // Segundo perfil (perfis.js): o botão grande de Vagas manda pelo perfil aberto.
+    perfilId: z.coerce.number().int().positive().nullable().optional(),
 });
 
 // POST /api/queue  { mode: 'auto'|'manual', jobIds?: number[] }
@@ -29,11 +31,13 @@ router.post('/', requireAuth, validate(queueSchema), async (req, res) => {
         return res.status(402).json({ error: 'O modo de seleção manual está disponível nos planos pagos.', upgrade: true });
     }
 
+    const perfilId = req.body?.perfilId ? String(req.body.perfilId) : null;
+
     // Pré-requisitos de envio (Google, perfil, CV)
-    try { await assertCanSend(req.user.Id); }
+    try { await assertCanSend(req.user.Id, perfilId); }
     catch (e) { return res.status(e.status || 403).json({ error: e.message }); }
 
-    const matches = await getMatches(req.user.Id);
+    const matches = await getMatches(req.user.Id, perfilId);
     // IDs do porsager (bigint) voltam como string; comparar como string evita o mismatch
     const matchIds = new Set(matches.map((m) => String(m.id)));
 
@@ -60,7 +64,7 @@ router.post('/', requireAuth, validate(queueSchema), async (req, res) => {
     }
     jobIds = jobIds.slice(0, usage.remainingToday);
 
-    const status = await enqueue(req.user.Id, jobIds);
+    const status = await enqueue(req.user.Id, perfilId ? jobIds.map((id) => ({ id, perfilId })) : jobIds);
     res.status(201).json({ mode, queued: jobIds.length, status });
 });
 

@@ -11,6 +11,7 @@ import { niveisAceitos } from '../config/niveis.js';
 import { umaPorRecrutador, contatadosRecentes, enderecos } from './mesmoRecrutador.js';
 import { foraDoLocal, vagaExclusivaPcd } from './localVaga.js';
 import { coladasDe } from './vagasColadas.js';
+import { perfilDoUsuario, extraAtivo } from './perfis.js';
 
 // jsonb já volta como array; mantém robusto para string legada
 const parseArr = (v) => (Array.isArray(v) ? v : (() => { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } })());
@@ -203,16 +204,20 @@ export async function countCandidatable(userId) {
 // A janela é curta de propósito: vaga nova precisa aparecer rápido. O cache é
 // invalidado explicitamente quando o usuário se candidata (invalidateMatches),
 // que é a única ação dele capaz de mudar o próprio resultado.
-const matchesCache = new Map(); // userId -> { at, promise }
+const matchesCache = new Map(); // "userId:perfilId" -> { at, promise }
 const MATCHES_TTL_MS = Number(process.env.MATCHES_TTL_MS) || 20_000;
 
 /** Descarta o memo do usuário. Chamar após candidatura/alteração de perfil. */
+// Derruba os dois perfis da pessoa: enviar por um tira a vaga do outro também.
 export function invalidateMatches(userId) {
-    matchesCache.delete(String(userId));
+    const prefixo = `${userId}:`;
+    for (const k of matchesCache.keys()) if (k.startsWith(prefixo)) matchesCache.delete(k);
 }
 
-export async function getMatches(userId) {
-    const chave = String(userId);
+// `perfilId` vazio = perfil principal. O segundo perfil (perfis.js, plano pago)
+// tem o próprio feed, com os filtros dele.
+export async function getMatches(userId, perfilId = null) {
+    const chave = `${userId}:${perfilId || ''}`;
     const agora = Date.now();
     const memo = matchesCache.get(chave);
     // Guarda a PROMISE, não o resultado: dois requests simultâneos (dashboard e
@@ -220,7 +225,7 @@ export async function getMatches(userId) {
     // dispararem duas varreduras concorrentes de 12 MB na mesma VM de 1 GB.
     if (memo && agora - memo.at < MATCHES_TTL_MS) return memo.promise;
 
-    const promise = computeMatches(userId).catch((e) => {
+    const promise = computeMatches(userId, perfilId).catch((e) => {
         matchesCache.delete(chave); // falha não fica cacheada
         throw e;
     });
@@ -289,8 +294,35 @@ export function candidatasDoPerfil(vagas, profile, resolvidas = new Set(), { sem
     return saida;
 }
 
-async function computeMatches(userId) {
-    const [profile] = await sql`select * from "Profiles" where "UserId" = ${userId}`;
+/**
+ * O feed dos dois perfis juntos, sem repetir vaga, cada uma com `perfilId` (null =
+ * principal). Serve às travas que perguntam "esta vaga é desta pessoa?" (prévia,
+ * detalhe, compose): vaga do segundo perfil também é dela.
+ */
+export async function getMatchesTodos(userId) {
+    const principal = await getMatches(userId);
+    const extra = await extraAtivo(userId);
+    if (!extra) return principal.map((m) => ({ ...m, perfilId: null }));
+    const doExtra = await getMatches(userId, String(extra.Id));
+    const ids = new Set(principal.map((m) => String(m.id)));
+    return [...principal.map((m) => ({ ...m, perfilId: null })),
+        ...doExtra.filter((m) => !ids.has(String(m.id))).map((m) => ({ ...m, perfilId: String(extra.Id) }))];
+}
+
+/** De qual perfil é esta vaga: o pedido (se ela estiver nele) ou o primeiro que a tem. `undefined` = de nenhum. */
+export async function perfilDaVaga(userId, jobId, pedido = null) {
+    if (pedido) {
+        const doPedido = await getMatches(userId, String(pedido));
+        if (doPedido.some((m) => String(m.id) === String(jobId))) return String(pedido);
+    }
+    const achada = (await getMatchesTodos(userId)).find((m) => String(m.id) === String(jobId));
+    return achada ? achada.perfilId : undefined;
+}
+
+async function computeMatches(userId, perfilId = null) {
+    const profile = await perfilDoUsuario(userId, perfilId);
+    // Segundo perfil apagado ou plano vencido: feed vazio, nunca o do principal.
+    if (perfilId && !profile) return [];
     const vagas = await vagasDoFeed();
     const candidaturas = await sql`select "JobId" from "Applications" where "UserId" = ${userId}`;
     // Já enviada ou com 👎: sai do feed desta pessoa.

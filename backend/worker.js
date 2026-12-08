@@ -28,7 +28,7 @@ import { tickNotificacoes } from './services/push.js';
 async function handleSend([job]) {
     const { userId, queueId, jobId } = job.data;
 
-    const [row] = await sql`select "Status" from "SendQueue" where "Id" = ${queueId}`;
+    const [row] = await sql`select "Status", "PerfilId" from "SendQueue" where "Id" = ${queueId}`;
     if (!row || row.Status !== 'queued') return; // lote cancelado/substituído ou já processado
 
     // Teto diário do plano (envios reais de hoje)
@@ -42,7 +42,8 @@ async function handleSend([job]) {
     }
 
     try {
-        const r = await applyToJob(userId, jobId);
+        // De qual perfil é o envio (segundo perfil, perfis.js): vem da linha da fila.
+        const r = await applyToJob(userId, jobId, null, { perfilId: row.PerfilId ? String(row.PerfilId) : null });
         await sql`update "SendQueue" set "Status" = ${r.skipped ? 'skipped' : 'sent'}, "SentAt" = now() where "Id" = ${queueId}`;
         console.log(r.skipped ? `↦ pulado (${r.motivo || 'já enviado antes'}): user ${userId} job ${jobId}` : `✉️  enviado: user ${userId} job ${jobId}`);
     } catch (e) {

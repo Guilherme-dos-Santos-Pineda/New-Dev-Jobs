@@ -197,6 +197,13 @@ regra existente, não acrescente uma nova que a contradiga.
 - **Para quem colou, entra no feed mesmo fora dos filtros** (`vagasColadas.js`, em memória por 7 dias, somada no fim do `computeMatches` com `colada: true`): assim envio, prévia, compose e detalhe funcionam sem exceção nova, e cota, recrutador em 30 dias, bloqueio e domínio continuam valendo no `applyToJob`. Reinício esquece: a pessoa cola de novo.
 - Teto: 20 links por conta por dia e 400 no total (o LinkedIn devolve 429 se exagerar). Anúncio quase nunca tem email (6 de 6 do pedido original): a tela diz que a candidatura é pelo link.
 
+## Segundo perfil (plano pago, desde 08/12/2026)
+- **Quem paga tem dois perfis**, cada um com área, filtros e currículo próprios (pedido do dono: "gestão e desenvolvimento", "Brasil e gringa"). O principal continua em `Profiles`, intocado; o segundo vive em `PerfisExtras` (migration `0033`, `Dados` jsonb só com `CAMPOS_PROPRIOS`). Regra pura em [backend/services/perfisLogic.js](backend/services/perfisLogic.js), banco em `perfis.js`, rotas em `routes/perfis.js` (mesmo formato `{ profile }` de `/api/profile`, para a tela servir aos dois).
+- **Contato, Gmail, modelo do email e bloqueios são da conta**: o segundo herda do principal (`perfilEfetivo`). Filtro que o segundo não preencheu fica VAZIO, não herdado: herdar a área do principal mandaria vaga de dev pelo perfil de gestão.
+- **A cota do dia é uma só, dividida** (`dividirCota`, controle em Meu perfil): o que um perfil não usa vai para o outro. Um currículo por recrutador e `UNIQUE (UserId, JobId)` valem para a pessoa, então a mesma vaga nunca sai pelos dois (`juntarLotes`).
+- `PerfilId` anda em `SendQueue` e `Applications` (Enviadas mostra o nome do perfil). O segundo perfil manda o PDF DELE e nunca as versões da IA (que são do principal).
+- **Plano vencido não apaga nada**: o segundo fica guardado e parado (`extraAtivo` devolve null), e volta com o plano. Quem tem um perfil só não vê seletor nenhum.
+
 ## MCP e API pessoal (TESTE, só o dono, desde 06/12/2026)
 - **`POST /api/mcp`**: servidor MCP sem estado (JSON-RPC por POST, sem SSE nem sessão, sem SDK: [backend/services/mcpLogic.js](backend/services/mcpLogic.js) é o protocolo e as ferramentas, puro e testado; [backend/routes/mcp.js](backend/routes/mcp.js) executa). Entra só com a chave pessoal `Authorization: Bearer ndj_...`.
 - **A chave vive em `AppSettings('apiChaves')`, só o hash (sha256), sem migration.** `attachUser` reconhece o prefixo `ndj_` antes do Supabase e marca `req.viaApi`. **Só conta de `ADMIN_EMAILS` entra** (`usuarioDaChave`), mesmo que exista chave de outra pessoa. Criar: `node backend/scripts/chave-api.mjs <email> [arquivo]`. **Desligar tudo: `--revogar`** (vale em até 1 min, sem deploy).

@@ -6,7 +6,8 @@ import { resolveTemplate } from './templates.js';
 import { applyToJob } from '../services/sender.js';
 import { planUsage } from '../services/usage.js';
 import { planOf, avisoDoLimite } from '../config/plans.js';
-import { getMatches, invalidateMatches } from '../services/jobsQuery.js';
+import { invalidateMatches, perfilDaVaga } from '../services/jobsQuery.js';
+import { perfilDoUsuario } from '../services/perfis.js';
 import { emailEditado } from '../services/emailEditado.js';
 import { idiomaDaVaga } from '../services/classify.js';
 import { linkDoPost, buscaDoPost } from '../services/linkDoPost.js';
@@ -33,6 +34,8 @@ function shapeApp(a) {
         // "Não mandar mais para este recrutador": o domínio só vem se for de empresa.
         dominioEmpresa: opcoesDeBloqueio(a.JobEmail).dominio,
         emailVoltou: !!a.EmailVoltou,
+        // Por qual perfil saiu (segundo perfil, perfis.js). Vazio = principal.
+        perfilId: a.PerfilId ? String(a.PerfilId) : null,
     };
 }
 
@@ -129,13 +132,12 @@ router.post('/preview', requireAuth, async (req, res) => {
     // e NUNCA devolve o endereço do recrutador. Antes aceitava qualquer jobId e
     // devolvia `to`: era um jeito de colher o email de qualquer vaga da base sem
     // gastar cota, furando a regra de que o contato só sai pelo compose.
-    if (jobId) {
-        const noFeed = (await getMatches(req.user.Id)).some((m) => String(m.id) === String(jobId));
-        if (!noFeed) return res.status(403).json({ error: 'Esta vaga não está entre as suas.' });
-    }
+    // Vaga de qualquer um dos perfis da pessoa vale; o anexo é o do perfil dela.
+    const perfil = jobId ? await perfilDaVaga(req.user.Id, jobId, req.body?.perfilId || null) : null;
+    if (jobId && perfil === undefined) return res.status(403).json({ error: 'Esta vaga não está entre as suas.' });
     const [job] = jobId ? await sql`select j.*, r."Name" as "AutorNome" from "Jobs" j left join "Recruiters" r on r."Id" = j."RecruiterId" where j."Id" = ${jobId}` : [null];
     const user = req.user;
-    const [profile] = await sql`select * from "Profiles" where "UserId" = ${req.user.Id}`;
+    const profile = await perfilDoUsuario(req.user.Id, perfil || null);
 
     const sample = job || { JobTitle: 'Desenvolvedor(a) Backend', Company: 'Empresa Exemplo', Email: 'recrutador@empresa.com' };
 
@@ -192,9 +194,10 @@ router.post('/', requireAuth, async (req, res) => {
         if (!planOf(req.user.Plan).allowManual) return res.status(402).json({ error: 'Envio direto vaga a vaga é recurso dos planos pagos. Use "enviar pelo meu Gmail".' });
         const uso = await planUsage(req.user.Id, req.user.Plan);
         if (uso.remainingToday <= 0) return res.status(429).json({ error: avisoDoLimite(uso.dailyLimit) });
-        const noFeed = (await getMatches(req.user.Id)).some((m) => String(m.id) === String(jobId));
-        if (!noFeed) return res.status(403).json({ error: 'Esta vaga não está entre as suas.' });
-        const r = await applyToJob(req.user.Id, jobId, editado, { sobMedida });
+        // Vaga do feed de um dos perfis; o envio leva o currículo desse perfil.
+        const perfil = await perfilDaVaga(req.user.Id, jobId, req.body?.perfilId || null);
+        if (perfil === undefined) return res.status(403).json({ error: 'Esta vaga não está entre as suas.' });
+        const r = await applyToJob(req.user.Id, jobId, editado, { sobMedida, perfilId: perfil });
         if (r.skipped) {
             const erros = { recrutador: 'Você já mandou currículo para este recrutador nos últimos 30 dias.', bloqueada: 'Esta vaga é de uma empresa que você bloqueou.' };
             return res.status(409).json({ error: erros[r.motivo] || 'Você já se candidatou a esta vaga' });

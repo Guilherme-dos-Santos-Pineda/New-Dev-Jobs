@@ -6,6 +6,8 @@ import { planUsage } from './usage.js';
 import { getMatches } from './jobsQuery.js';
 import { enqueue } from './sendQueue.js';
 import { assertCanSend } from './sender.js';
+import { extraAtivo } from './perfis.js';
+import { dividirCota, juntarLotes } from './perfisLogic.js';
 
 // =========================
 // Envio automático (plano pago)
@@ -85,7 +87,21 @@ async function enviarDoDia(usuario) {
     // Sem ritmo: sai até o limite do dia. O ritmo (diasRestantes) ficou pronto e
     // desligado: o dono quer os 50 por dia nas primeiras semanas e mais vaga na base,
     // não menos envio (11/11/2026). "Depois a gente pode esticar."
-    const ids = escolherVagas(await getMatches(usuario.Id), remainingToday);
+    const principal = await getMatches(usuario.Id);
+
+    // Segundo perfil (perfis.js): o dia é dividido pela cota dele, e o que um perfil
+    // não usa por falta de vaga vai para o outro. Sem currículo, ele fica de fora.
+    const extra = await extraAtivo(usuario.Id, usuario.Plan);
+    if (extra?.Dados?.CvPath) {
+        const doExtra = (await getMatches(usuario.Id, String(extra.Id)))
+            .filter((m) => !principal.some((p) => String(p.id) === String(m.id)));
+        const cota = dividirCota(remainingToday, extra.Cota, principal.length, doExtra.length);
+        const lote = juntarLotes(escolherVagas(principal, cota.principal), escolherVagas(doExtra, cota.extra), extra.Id);
+        if (lote.length) await enqueue(usuario.Id, lote);
+        return lote.length;
+    }
+
+    const ids = escolherVagas(principal, remainingToday);
     if (ids.length) await enqueue(usuario.Id, ids);
     return ids.length;
 }

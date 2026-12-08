@@ -43,6 +43,9 @@ export default function Applications() {
     const total = data?.total ?? apps.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const [open, setOpen] = useState(null);
+    // Segundo perfil: o envio que saiu por ele leva o nome do perfil na linha.
+    const [perfilExtra, setPerfilExtra] = useState(null);
+    useEffect(() => { api.perfis().then((r) => setPerfilExtra(r.extra || null)).catch(() => {}); }, []);
 
     return (
         <div className="page">
@@ -98,6 +101,9 @@ export default function Applications() {
                                     <span className="linha-titulo">{a.title || t('Vaga')}</span>
                                     <span className="linha-sub">
                                         {a.company ? `${a.company} · ` : ''}{fmtDate(a.sentAt || a.createdAt)}
+                                        {a.perfilId && perfilExtra && String(a.perfilId) === String(perfilExtra.id) && (
+                                            <> <span className="vh-perfil-tag"><i className="ti ti-user-plus" /> {perfilExtra.nome}</span></>
+                                        )}
                                     </span>
                                 </span>
 

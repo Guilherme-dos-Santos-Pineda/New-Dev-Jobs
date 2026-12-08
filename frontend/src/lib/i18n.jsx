@@ -858,6 +858,28 @@ const EN = {
     "Receba no celular quando chegar vaga nova pro seu perfil.": "Get notified on your phone when new jobs match your profile.",
     "Ativar neste aparelho": "Turn on for this device",
     "Direto da recrutadora": "Straight from the recruiter",
+    // Segundo perfil (08/12/2026)
+    'Perfil principal': 'Main profile',
+    'pausado': 'paused',
+    'Segundo perfil': 'Second profile',
+    'Perfil apagado.': 'Profile deleted.',
+    'Configurações salvas': 'Settings saved',
+    'Apagar este perfil': 'Delete this profile',
+    'Você tem alterações não salvas. Trocar de perfil e descartar?': 'You have unsaved changes. Switch profile and discard them?',
+    'Segundo perfil criado. Dê um nome, escolha a área e anexe o currículo dele.': 'Second profile created. Give it a name, pick the area and attach its resume.',
+    'Nome do perfil salvo.': 'Profile name saved.',
+    'Divisão do dia salva. Vale a partir do próximo envio.': 'Daily split saved. It applies from the next send.',
+    'Apagar o perfil "{nome}"? Os envios que já saíram continuam em Enviadas.': 'Delete the profile "{nome}"? Emails already sent stay in Sent.',
+    'Este perfil tem área, filtros e currículo próprios. Gmail, contato, modelo do email e empresas bloqueadas são os do perfil principal.': 'This profile has its own area, filters and resume. Gmail, contact, email template and blocked companies come from the main profile.',
+    'Nome deste perfil': 'Profile name',
+    'Ex.: Gestão, Exterior': 'E.g.: Management, Abroad',
+    'Ex.: Desenvolvimento': 'E.g.: Development',
+    'Só para você saber qual é qual. O recrutador não vê.': 'Just so you know which is which. Recruiters never see it.',
+    'Divisão dos envios do dia': 'Daily send split',
+    'Se um perfil não tiver vaga para a parte dele, o outro usa o que sobrar. Uma vaga nunca sai pelos dois.': 'If one profile runs out of jobs for its share, the other uses what is left. A job is never sent from both.',
+    'Salvar divisão': 'Save split',
+    'O segundo perfil faz parte do plano pago. Ele fica guardado e volta a enviar quando o plano voltar.': 'The second profile is part of the paid plan. It stays saved and starts sending again when the plan is back.',
+    'As empresas bloqueadas valem para os dois perfis. Para mudar, abra o perfil principal.': 'Blocked companies apply to both profiles. To change them, open the main profile.',
 };
 const DICT = { pt: {}, en: EN };
 

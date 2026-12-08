@@ -11,6 +11,7 @@ import { useT } from '../lib/i18n.jsx';
 import TagInput from '../components/TagInput.jsx';
 import EmailSettings from './Settings.jsx';
 import AutoEnvio from '../components/AutoEnvio.jsx';
+import PerfisSeletor from '../components/PerfisSeletor.jsx';
 
 const SUGGESTED = ['JavaScript', 'TypeScript', 'Node.js', 'React', 'Python', 'C#', '.NET', 'Java', 'SQL', 'AWS', 'Docker', 'Git'];
 const POSTING_OPTIONS = [
@@ -96,18 +97,102 @@ export default function Profile() {
     // o usuário está editando quando a revalidação em segundo plano retorna.
     const { data, loading } = useCachedResource('profile', () => api.getProfile());
     const appliedRef = useRef(false);
+    // Segundo perfil (plano pago, 08/12/2026). `ativo` null = o principal. O formulário
+    // é o mesmo; muda de onde lê e para onde salva, e o que é da conta inteira (nome,
+    // Gmail, contato, modelo do email, bloqueios) só aparece no principal.
+    const [perfis, setPerfis] = useState(null);
+    const [ativo, setAtivo] = useState(params.get('perfil') || null);
+    const [trocando, setTrocando] = useState(false);
+    const [criando, setCriando] = useState(false);
+    const [nomePerfil, setNomePerfil] = useState('');
+    const [cota, setCota] = useState(null);
+    const extraAtivo = !!ativo;
+    function lerPerfis() { return api.perfis().then((r) => { setPerfis(r); return r; }).catch(() => null); }
+    useEffect(() => { lerPerfis(); }, []);
+    useEffect(() => {
+        if (!perfis) return;
+        setNomePerfil(ativo ? (perfis.extra?.nome || '') : (perfis.principal?.nome || ''));
+        setCota(perfis.extra?.cota ?? null);
+    }, [perfis, ativo]);
     useEffect(() => {
         if (data?.profile && !appliedRef.current) {
-            applyProfile(data.profile);
             appliedRef.current = true;
+            if (ativo) {
+                api.getPerfil(ativo).then((r) => applyProfile(r.profile))
+                    .catch(() => { setAtivo(null); applyProfile(data.profile); });
+            } else applyProfile(data.profile);
         }
-    }, [data]);  
+    }, [data]);
+
+    async function trocarPerfil(id) {
+        if (String(id || '') === String(ativo || '') || trocando) return;
+        if (JSON.stringify(form) !== salvoRef.current && !window.confirm(t('Você tem alterações não salvas. Trocar de perfil e descartar?'))) return;
+        setTrocando(true);
+        try {
+            if (id) applyProfile((await api.getPerfil(id)).profile);
+            else applyProfile(data?.profile || (await api.getProfile()).profile);
+            setAtivo(id || null);
+            setSection('');
+        } catch (e) { toast.show(e.message, 'error'); }
+        finally { setTrocando(false); }
+    }
+
+    async function criarPerfil() {
+        if (criando) return;
+        setCriando(true);
+        try {
+            const { id } = await api.criarPerfil(t('Segundo perfil'));
+            await lerPerfis();
+            applyProfile((await api.getPerfil(id)).profile);
+            setAtivo(id);
+            setSection('');
+            toast.show(t('Segundo perfil criado. Dê um nome, escolha a área e anexe o currículo dele.'));
+        } catch (e) { toast.show(e.message, 'error'); }
+        finally { setCriando(false); }
+    }
+
+    async function salvarNomePerfil() {
+        try {
+            if (ativo) await api.updatePerfil(ativo, { nome: nomePerfil });
+            else await api.renomearPrincipal(nomePerfil);
+            await lerPerfis();
+            toast.show(t('Nome do perfil salvo.'));
+        } catch (e) { toast.show(e.message, 'error'); }
+    }
+
+    async function salvarCota() {
+        try {
+            await api.updatePerfil(perfis.extra.id, { cota });
+            await lerPerfis();
+            toast.show(t('Divisão do dia salva. Vale a partir do próximo envio.'));
+        } catch (e) { toast.show(e.message, 'error'); }
+    }
+
+    async function apagarExtra() {
+        if (!perfis?.extra || !window.confirm(t('Apagar o perfil "{nome}"? Os envios que já saíram continuam em Enviadas.', { nome: perfis.extra.nome }))) return;
+        try {
+            await api.apagarPerfilExtra(perfis.extra.id);
+            await lerPerfis();
+            setAtivo(null);
+            applyProfile(data?.profile);
+            setSection('');
+            toast.show(t('Perfil apagado.'));
+        } catch (e) { toast.show(e.message, 'error'); }
+    }
 
     const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
     async function save() {
         setSaving(true);
         try {
+            if (ativo) {
+                // Só os filtros e o currículo são deste perfil: o servidor ignora o resto.
+                const { profile } = await api.updatePerfil(ativo, form);
+                applyProfile(profile);
+                lerPerfis();
+                toast.show(t('Configurações salvas'));
+                return;
+            }
             const nomeLimpo = nome.trim().replace(/\s+/g, ' ');
             if (nomeLimpo && nomeLimpo !== user?.name) await api.atualizarNome(nomeLimpo);
             const { profile } = await api.updateProfile(form);
@@ -135,10 +220,16 @@ export default function Profile() {
         busyRef.current.cv = true;
         setUploading(true);
         try {
-            const { profile } = await api.uploadCv(file);
-            setCvName(profile.cvName);
-            mutateCache('profile', { profile });
-            await refreshUser();
+            if (ativo) {
+                const { profile } = await api.uploadCvPerfil(ativo, file);
+                setCvName(profile.cvName);
+                lerPerfis();
+            } else {
+                const { profile } = await api.uploadCv(file);
+                setCvName(profile.cvName);
+                mutateCache('profile', { profile });
+                await refreshUser();
+            }
             toast.show('Currículo enviado');
         } catch (e) { toast.show(e.message, 'error'); }
         finally { busyRef.current.cv = false; setUploading(false); if (fileRef.current) fileRef.current.value = ''; }
@@ -207,8 +298,50 @@ export default function Profile() {
         <div className="page" style={{ maxWidth: 820 }}>
             <div className="page-head">
                 <h1>{t('Meu perfil')}</h1>
-                <p className="perfil-sub">{t('Três coisas: o que você procura, seu currículo e como enviar.')}</p>
+                <p className="perfil-sub">{extraAtivo
+                    ? t('Este perfil tem área, filtros e currículo próprios. Gmail, contato, modelo do email e empresas bloqueadas são os do perfil principal.')
+                    : t('Três coisas: o que você procura, seu currículo e como enviar.')}</p>
             </div>
+
+            <PerfisSeletor dados={perfis} ativo={ativo} onTrocar={trocarPerfil}
+                onCriar={user?.planLimits?.autoSend ? criarPerfil : null} criando={criando} />
+
+            {perfis?.extra && (
+                <div className="card perfis-card">
+                    <div className="field">
+                        <label>{t('Nome deste perfil')}</label>
+                        <div className="row" style={{ gap: 8 }}>
+                            <input className="input" style={{ flex: 1 }} value={nomePerfil} maxLength={40}
+                                onChange={(e) => setNomePerfil(e.target.value)}
+                                placeholder={extraAtivo ? t('Ex.: Gestão, Exterior') : t('Ex.: Desenvolvimento')} />
+                            {nomePerfil.trim() !== ((extraAtivo ? perfis.extra.nome : perfis.principal?.nome) || '') && (
+                                <button type="button" className="btn primary sm" onClick={salvarNomePerfil}>{t('Salvar nome')}</button>
+                            )}
+                        </div>
+                        <div className="hint">{t('Só para você saber qual é qual. O recrutador não vê.')}</div>
+                    </div>
+                    {perfis.extra.ativo && perfis.limiteDoDia > 1 && cota != null && (
+                        <div className="field" style={{ marginBottom: 0 }}>
+                            <label>{t('Divisão dos envios do dia')}</label>
+                            <input type="range" className="perfis-cota" min={1} max={perfis.limiteDoDia - 1} value={cota}
+                                onChange={(e) => setCota(Number(e.target.value))} />
+                            <div className="perfis-cota-legenda">
+                                <span><b>{perfis.limiteDoDia - cota}</b> {perfis.principal?.nome || t('Perfil principal')}</span>
+                                <span><b>{cota}</b> {perfis.extra.nome}</span>
+                            </div>
+                            <div className="hint">{t('Se um perfil não tiver vaga para a parte dele, o outro usa o que sobrar. Uma vaga nunca sai pelos dois.')}</div>
+                            {cota !== perfis.extra.cota && (
+                                <button type="button" className="btn primary sm" style={{ marginTop: 8 }} onClick={salvarCota}>{t('Salvar divisão')}</button>
+                            )}
+                        </div>
+                    )}
+                    {!perfis.extra.ativo && (
+                        <div className="notice info" style={{ marginBottom: 0 }}>
+                            <i className="ti ti-info-circle" /><span>{t('O segundo perfil faz parte do plano pago. Ele fica guardado e volta a enviar quando o plano voltar.')}</span>
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="perfil-simples">
                 <div>
@@ -217,7 +350,7 @@ export default function Profile() {
                         fechado. Antes eram cinco seções com menu lateral e 39 campos, e o
                         feedback era "confuso e cheio de informação". */}
 
-                        <div className="card">
+                        {!extraAtivo && <div className="card">
                             <div className="field" style={{ marginBottom: 0 }}>
                                 <label>{t('Seu nome')}</label>
                                 {/* Botão próprio: o "Salvar" do perfil fica no fim da página, e o primeiro
@@ -230,7 +363,7 @@ export default function Profile() {
                                 </div>
                                 <div className="hint">{t('Aparece no app e nos seus emails, no "Me chamo…", na assinatura e no nome do remetente. Use o nome completo.')}</div>
                             </div>
-                        </div>
+                        </div>}
 
                         <div className="card">
                             <div className="sec-card-head"><h2>{t('O que você procura')}</h2></div>
@@ -304,11 +437,13 @@ export default function Profile() {
                             {/* À vista de propósito: "e se mandar para a minha própria empresa?"
                                 foi a dúvida de quem já trabalha (03/11/2026), e em Filtros
                                 avançados ninguém achava a resposta. */}
-                            <div className="field">
+                            {extraAtivo ? (
+                                <div className="hint">{t('As empresas bloqueadas valem para os dois perfis. Para mudar, abra o perfil principal.')}</div>
+                            ) : <div className="field">
                                 <label>{t('Empresas e palavras bloqueadas')}</label>
                                 <div className="hint" style={{ marginTop: 0, marginBottom: 8 }}>{t('Já trabalha em algum lugar? Coloque o nome da empresa aqui e ela nunca recebe seu currículo. Vale para o nome, o email e o texto da vaga. Também dá para pôr o email de um recrutador.')}</div>
                                 <TagInput value={form.blockedWords} onChange={(v) => set('blockedWords', v)} tone="danger" normalize={normalizeBloqueio} placeholder={t('Nome da empresa, email ou palavra')} />
-                            </div>
+                            </div>}
                         </div>
                     <div className="card">
                         <div className="sec-card-head">
@@ -331,7 +466,7 @@ export default function Profile() {
                                 </div>
                             )}
                             <input ref={fileRef} type="file" accept="application/pdf" hidden onChange={(e) => handleCv(e.target.files?.[0])} />
-                            {cvName && analiseCv?.disponivel && (
+                            {cvName && analiseCv?.disponivel && !extraAtivo && (
                                 <Link to="/app/curriculo" className="cv-entrada">
                                     <i className="ti ti-sparkles" />
                                     <div>
@@ -342,9 +477,11 @@ export default function Profile() {
                                 </Link>
                             )}
                     </div>
-                    <EmailSettings parte="conta" />
-                    <AutoEnvio />
-                    <Notificacoes />
+                    {!extraAtivo && <>
+                        <EmailSettings parte="conta" />
+                        <AutoEnvio />
+                        <Notificacoes />
+                    </>}
                     <div className="mais-opcoes">
                         <div className="mais-titulo">{t('Mais opções')} <span>{t('não precisa mexer para começar')}</span></div>
                     <div className={`mais-item ${section === 'skills' ? 'aberto' : ''}`}>
@@ -403,7 +540,7 @@ export default function Profile() {
                             </div>
 
                             {/* Importar do LinkedIn */}
-                            <div className="panel" style={{ borderColor: 'var(--color-accent-light)' }}>
+                            {!extraAtivo && <div className="panel" style={{ borderColor: 'var(--color-accent-light)' }}>
                                 <div className="row" style={{ alignItems: 'center', gap: 10 }}>
                                     <div className="feat-ico" style={{ width: 34, height: 34, marginBottom: 0 }}><i className="ti ti-file-cv" /></div>
                                     <div style={{ fontWeight: 600 }}>Importar currículo do LinkedIn</div>
@@ -434,7 +571,7 @@ export default function Profile() {
                                 <div className="notice info" style={{ marginTop: 12, marginBottom: 0 }}>
                                     <i className="ti ti-info-circle" /><span>Este PDF é só para extrair dados. <b>Não</b> é o currículo anexado nos emails.</span>
                                 </div>
-                            </div>
+                            </div>}
                         </div>
                         )}
                     </div>
@@ -448,7 +585,7 @@ export default function Profile() {
                         <div className="card">
                             <div className="sec-card-head"><h2>{t('Filtros avançados')}</h2><span className="badge warn">Opcional</span></div>
                             <div className="why"><i className="ti ti-info-circle" />{t('Não precisa mexer aqui para começar. Use quando já tiver visto as vagas e quiser tirar algum tipo da sua lista.')}</div>
-                            <div className="grid-2">
+                            {!extraAtivo && <div className="grid-2">
                                 <div className="field">
                                     <label>Pretensão mínima (R$)</label>
                                     <input className="input" type="number" min="0" value={form.salaryMin}
@@ -459,7 +596,7 @@ export default function Profile() {
                                     <input className="input" type="number" min="0" value={form.salaryMax}
                                         onChange={(e) => set('salaryMax', e.target.value)} placeholder="8000" />
                                 </div>
-                            </div>
+                            </div>}
 
                             <div className="field">
                                 <label>Onde se candidatar (país das vagas)</label>
@@ -488,11 +625,11 @@ export default function Profile() {
                                 <TagInput value={form.requiredKeywords} onChange={(v) => set('requiredKeywords', v)} normalize={normalizeKeyword} placeholder="Tags que toda vaga DEVE ter…" />
                             </div>
 
-                            <div className="field">
+                            {!extraAtivo && <div className="field">
                                 <label>Domínios bloqueados</label>
                                 <div className="hint" style={{ marginTop: 0, marginBottom: 8 }}>Emails vindos desses domínios serão ignorados.</div>
                                 <TagInput value={form.blockedDomains} onChange={(v) => set('blockedDomains', v)} tone="danger" placeholder="Ex: gmail.com, hotmail.com…" />
-                            </div>
+                            </div>}
 
                             <div className="field">
                                 <label>Senioridade estrita</label>
@@ -528,6 +665,13 @@ export default function Profile() {
                         </div>
                         )}
                     </div>
+                    {extraAtivo ? (
+                        <div className="mais-item">
+                            <button type="button" className="mais-cab" onClick={apagarExtra}>
+                                <i className="ti ti-trash" /> <span>{t('Apagar este perfil')}</span>
+                            </button>
+                        </div>
+                    ) : <>
                     <div className={`mais-item ${section === 'contact' ? 'aberto' : ''}`}>
                         <button type="button" className="mais-cab" onClick={() => setSection(section === 'contact' ? '' : 'contact')} aria-expanded={section === 'contact'}>
                             <i className="ti ti-address-book" /> <span>{t('Contato')}</span>
@@ -644,6 +788,7 @@ export default function Profile() {
                         </div>
                         )}
                     </div>
+                    </>}
                     </div>
 
                     {showSave && (
@@ -660,7 +805,7 @@ export default function Profile() {
                                     </span>
                                     <div className="acoes">
                                         <button className="btn sm" disabled={saving}
-                                            onClick={() => applyProfile(data?.profile)}>
+                                            onClick={() => setForm(JSON.parse(salvoRef.current))}>
                                             <i className="ti ti-arrow-back-up" /> {t('Descartar')}
                                         </button>
                                         <button className="btn primary" disabled={saving} onClick={save}>

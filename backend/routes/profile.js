@@ -120,6 +120,8 @@ function publicProfile(p) {
         regiaoLigada: p.Regions !== undefined,
         cvName: p.CvName,
         hasCv: !!p.CvPath,
+        // Nome no seletor de perfis (segundo perfil, perfis.js). Vazio = automático.
+        nome: p.PerfilNome ?? p.Nome ?? null,
         updatedAt: p.UpdatedAt,
     };
 }
@@ -139,12 +141,10 @@ router.get('/', requireAuth, async (req, res) => {
     res.json({ profile: publicProfile(await getProfile(req.user.Id)) });
 });
 
-// PUT /api/profile
-router.put('/', requireAuth, async (req, res) => {
-    const b = req.body || {};
+/** O corpo do PUT validado e normalizado. O segundo perfil (routes/perfis.js) usa o mesmo. */
+export function camposDoPerfil(b = {}) {
     const filterAllowed = (v, allowed) => toArr(v).map((x) => x.toLowerCase()).filter((x) => allowed.includes(x));
-
-    await upsertProfile(req.user.Id, {
+    return {
         ...EMPTY_PROFILE,
         Skills: normalizeList(b.skills),
         SalaryMin: Number.isFinite(+b.salaryMin) && b.salaryMin !== '' ? Math.round(+b.salaryMin) : null,
@@ -170,8 +170,12 @@ router.put('/', requireAuth, async (req, res) => {
         StrictModality: !!b.strictModality,
         Contracts: filterAllowed(b.contracts, ALLOWED_CONTRACTS),
         Regions: filterAllowed(b.regions, ALLOWED_REGIONS),
-    });
+    };
+}
 
+// PUT /api/profile
+router.put('/', requireAuth, async (req, res) => {
+    await upsertProfile(req.user.Id, camposDoPerfil(req.body || {}));
     res.json({ profile: publicProfile(await getProfile(req.user.Id)) });
 });
 

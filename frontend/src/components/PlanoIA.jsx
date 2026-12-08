@@ -50,7 +50,7 @@ export function AvisoIA({ ia }) {
 }
 
 /** O plano de IA em Assinatura, no mesmo formato dos outros planos. */
-export function CartaoPlanoIa({ ia, indice = 3, disponivel = true }) {
+export function CartaoPlanoIa({ ia, indice = 3, disponivel = true, compacto = false }) {
     const { t } = useT();
     const [indo, setIndo] = useState(false);
     const [erro, setErro] = useState('');
@@ -79,6 +79,22 @@ export function CartaoPlanoIa({ ia, indice = 3, disponivel = true }) {
     }
 
     const ativa = ia?.modo === 'plano';
+    // Compacto (08/12/2026): fora da grade dos planos, que tinha três cartões falando
+    // de IA e confundia. Só para quem não tem plano pago (o pago já traz a IA).
+    if (compacto) return (
+        <div className="card plano-ia-linha">
+            <div>
+                <b>{t('Só quer a IA no currículo?')}</b>{' '}
+                <span className="muted">{ativa
+                    ? t('Liberada até {quando}.', { quando: dia(ia.ate) })
+                    : t('Análise e um currículo por tipo de vaga: R$ 5 por 30 dias, 10 usos.')}</span>
+            </div>
+            <button className="btn sm" disabled={indo || !disponivel} onClick={comprar}>
+                {indo ? t('Redirecionando…') : ativa ? t('Mais 30 dias') : (<><i className="ti ti-sparkles" /> {t('Liberar a IA')}</>)}
+            </button>
+            {erro && <div className="cv-erro" style={{ marginTop: 8 }}>{erro}</div>}
+        </div>
+    );
     return (
         <div className={`card plan-card fade-in d${indice + 1}`} style={ativa ? { borderColor: 'var(--color-accent)' } : undefined}>
             <div className="row" style={{ alignItems: 'center' }}>

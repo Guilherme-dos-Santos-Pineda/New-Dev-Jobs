@@ -31,19 +31,25 @@ export const PLANS = {
     // O id continua 'starter' para não mexer na cobrança nem na env do preço.
     starter: {
         label: 'Automático', dailyLimit: 50, allowManual: true, autoSend: true, priority: 5,
+        // emailIa: 10 = a IA escreve o email em até 10 envios por dia, nas vagas
+        // compatíveis (services/emailIa.js). Decisão do dono, 08/12/2026.
+        emailIa: 10,
         price: 10, period: 'pagamento único · 30 dias', popular: true,
         desc: 'Você para de entrar todo dia para mandar currículo: a gente manda por você.',
-        features: ['seu currículo sai sozinho todo dia às 9h, sem você entrar', 'até 50 envios por dia, em vez de 20', 'um robô que busca vagas novas todo dia pelo seu perfil', 'a IA no currículo junto, enquanto o plano valer', 'dois perfis, cada um com o seu currículo e os seus filtros', 'vagas do seu perfil, as da semana primeiro', 'sai do seu Gmail, com o seu nome', 'manda de novo ao mesmo recrutador em 15 dias, em vez de 30', 'liga e desliga quando quiser'],
+        // Lista curta de propósito (08/12/2026): com nove itens em cada cartão, o dono
+        // achou a tela confusa. Só entra o que existe no código.
+        features: ['seu currículo sai sozinho todo dia às 9h', 'até 50 envios por dia, em vez de 20', 'a IA escreve o email das 10 vagas mais compatíveis do dia, e você vê antes de sair', 'dois perfis, cada um com o seu currículo', 'análise do currículo e um currículo por tipo de vaga, com IA', 'um robô que busca vagas novas pelo seu perfil', 'manda de novo ao mesmo recrutador em 15 dias, em vez de 30'],
     },
-    // "Automático + IA" (decisão do dono, 08/12/2026): R$ 100, 100 por dia, e a IA
-    // escreve em cada email um parágrafo sobre a vaga (services/emailIa.js, `emailIa`).
-    // O volume depende da oferta (a pessoa típica tem de 0 a 120 vagas no estoque):
-    // por isso "até 100, conforme as vagas do seu perfil", nunca "100 por dia".
+    // "Automático + IA" (decisão do dono, 08/12/2026): R$ 29, até 100 por dia, e a IA
+    // escreve em TODO email um parágrafo sobre a vaga (services/emailIa.js, `emailIa: true`).
+    // Lançado a R$ 100 e baixado para R$ 29 no mesmo dia: era 10x o Automático por um parágrafo. O volume
+    // depende da oferta (estoque de 0 a 120 vagas por pagante): "até 100, conforme as
+    // vagas do seu perfil", nunca "100 por dia".
     iaplus: {
         label: 'Automático + IA', dailyLimit: 100, allowManual: true, autoSend: true, emailIa: true, priority: 7,
-        price: 100, period: 'pagamento único · 30 dias', popular: false,
-        desc: 'A IA lê cada vaga e ajusta o seu email a ela, sem inventar nada.',
-        features: ['a IA lê cada vaga e escreve no seu email um parágrafo ligando a sua experiência ao que ela pede', 'só com o que está no seu currículo: número que não está nele não entra', 'um currículo para cada tipo de vaga, feito pela IA e aprovado por você', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático: envio sozinho às 9h, robô de vagas e dois perfis'],
+        price: 29, period: 'pagamento único · 30 dias', popular: false,
+        desc: 'Cada recrutador recebe um email feito para a vaga dele.',
+        features: ['a IA escreve o email de TODAS as vagas, ligando a sua experiência ao que cada uma pede', 'só com o que está no seu currículo: número que não está nele não entra', 'você vê o email da IA antes de sair', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático'],
     },
     // A IA no currículo NÃO é um Plan: é um plano à parte (R$ 5, iaLogic.js) que
     // soma com este. Quem compra o Automático ganha a IA junto (grantOneTime).

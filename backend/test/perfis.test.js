@@ -79,7 +79,7 @@ test('cota, nome e quem pode ter dois perfis', () => {
 test('o envio usa o currículo do segundo perfil, sem a versão da IA do principal', async () => {
     const sender = await readFile(new URL('../services/sender.js', import.meta.url), 'utf8');
     assert.match(sender, /perfilId \? null : await versaoParaEnvio\(user, job\)/);
-    assert.match(sender, /"PerfilId"\)/);
+    assert.match(sender, /"PerfilId", "EmailIa"\)/);
     const worker = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
     assert.match(worker, /select "Status", "PerfilId" from "SendQueue"/);
 });

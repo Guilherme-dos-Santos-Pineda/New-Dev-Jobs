@@ -859,6 +859,11 @@ const EN = {
     "Ativar neste aparelho": "Turn on for this device",
     "Direto da recrutadora": "Straight from the recruiter",
     'A IA escreveu um parágrafo sobre esta vaga, só com o que está no seu currículo.': 'The AI wrote a paragraph about this job, using only what is in your resume.',
+    'Só quer a IA no currículo?': 'Just want the AI on your resume?',
+    'Liberada até {quando}.': 'Unlocked until {quando}.',
+    'Análise e um currículo por tipo de vaga: R$ 5 por 30 dias, 10 usos.': 'Review and one resume per job type: R$ 5 for 30 days, 10 uses.',
+    'Mais 30 dias': '30 more days',
+    'email da IA': 'AI email',
     // Segundo perfil (08/12/2026)
     'Perfil principal': 'Main profile',
     'pausado': 'paused',

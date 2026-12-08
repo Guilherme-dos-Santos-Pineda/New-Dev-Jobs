@@ -3,7 +3,8 @@ import { planOf } from '../config/plans.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
 import { criarCacheLimitado } from '../lib/cacheLimitado.js';
 import { pdfToText } from './pdfText.js';
-import { SISTEMA_EMAIL_IA, mensagemParaIa, lerResposta, inserirParagrafo } from './emailIaLogic.js';
+import sql from '../lib/sql.js';
+import { SISTEMA_EMAIL_IA, mensagemParaIa, lerResposta, inserirParagrafo, iaNestaVaga } from './emailIaLogic.js';
 
 // =========================
 // Email com IA (plano "Automático + IA", 08/12/2026)
@@ -34,10 +35,29 @@ function contar(userId) {
     contagem.porPessoa.set(userId, (contagem.porPessoa.get(userId) || 0) + 1);
 }
 
-/** O plano desta pessoa tem o email com IA? (plano vencido não tem) */
-export function emailIaDoPlano(user) {
+/**
+ * Quanto de email com IA o plano dá: `true` (todas), um número por dia, ou 0.
+ * Plano vencido não tem.
+ */
+export function limiteEmailIa(user) {
     const ativo = !user?.PlanExpiresAt || new Date(user.PlanExpiresAt).getTime() > Date.now();
-    return ativo && !!planOf(user?.Plan).emailIa && !!config.ai?.providers?.openai?.configured;
+    if (!ativo || !config.ai?.providers?.openai?.configured) return 0;
+    return planOf(user?.Plan).emailIa || 0;
+}
+
+/** Envios de hoje que saíram com o parágrafo da IA (o dia é o mesmo da cota). */
+async function usadasHoje(userId) {
+    const [r] = await sql`select count(*)::int as n from "Applications" where "UserId" = ${userId} and "EmailIa" and "SentAt"::date = current_date`;
+    return r.n;
+}
+
+/** Esta vaga leva o parágrafo? Erro na contagem = não leva (vai o modelo). */
+export async function vagaComIa(user, matchScore) {
+    const limite = limiteEmailIa(user);
+    if (!limite) return false;
+    if (limite === true) return true;
+    try { return iaNestaVaga({ limite, usadasHoje: await usadasHoje(user.Id), matchScore }); }
+    catch { return false; }
 }
 
 async function textoDoCv(cvPath) {
@@ -75,8 +95,8 @@ async function chamarIa(mensagem) {
  * O parágrafo da IA para esta vaga, ou null. Guardado por pessoa, vaga e currículo:
  * a prévia e o envio (e o retry do worker) pagam uma chamada só.
  */
-export async function paragrafoDaVaga({ user, profile, job, lang }) {
-    if (!emailIaDoPlano(user) || !profile?.CvPath || !job) return null;
+export async function paragrafoDaVaga({ user, profile, job, lang, matchScore = 0 }) {
+    if (!profile?.CvPath || !job || !(await vagaComIa(user, matchScore))) return null;
     const chave = `${user.Id}:${job.Id}:${profile.CvPath}:${lang}`;
     const guardado = paragrafos.ler(chave);
     if (guardado !== undefined) return guardado || null;

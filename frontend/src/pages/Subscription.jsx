@@ -366,7 +366,7 @@ export default function Subscription() {
                                     <span className="plan-price-v">{p.price ? `R$${p.price}` : 'R$0'}</span>
                                     <span className="plan-price-p">{p.period}</span>
                                 </div>
-                                {p.price > 0 && <div className="plan-note"><i className="ti ti-calendar-check" /> {promo ? t('pagamento único · {dias} dias na {nome}', { dias: diasDaCompra, nome: promo.nome }) : t('pagamento único · acesso por 30 dias')}</div>}
+                                {p.price > 0 && promo && <div className="plan-note"><i className="ti ti-calendar-check" /> {promo ? t('pagamento único · {dias} dias na {nome}', { dias: diasDaCompra, nome: promo.nome }) : t('pagamento único · acesso por 30 dias')}</div>}
                                 <ul className="plan-feat-list">
                                     {(p.features || []).map((f) => <li key={f}><i className="ti ti-check" />{f}</li>)}
                                 </ul>
@@ -382,8 +382,10 @@ export default function Subscription() {
                             </div>
                         );
                     })}
-                {!loadingPlans && ia && <CartaoPlanoIa ia={ia} indice={plans.length} disponivel={stripeEnabled} />}
             </div>
+            {!loadingPlans && ia && ia.modo !== 'admin' && !user?.planLimits?.autoSend && (
+                <CartaoPlanoIa ia={ia} disponivel={stripeEnabled} compacto />
+            )}
 
             {/* Rodapé: plano atual + contato */}
             <div className="sub-foot">

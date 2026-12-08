@@ -101,6 +101,7 @@ export default function Applications() {
                                     <span className="linha-titulo">{a.title || t('Vaga')}</span>
                                     <span className="linha-sub">
                                         {a.company ? `${a.company} · ` : ''}{fmtDate(a.sentAt || a.createdAt)}
+                                        {a.emailIa && <> <span className="vh-perfil-tag"><i className="ti ti-sparkles" /> {t('email da IA')}</span></>}
                                         {a.perfilId && perfilExtra && String(a.perfilId) === String(perfilExtra.id) && (
                                             <> <span className="vh-perfil-tag"><i className="ti ti-user-plus" /> {perfilExtra.nome}</span></>
                                         )}

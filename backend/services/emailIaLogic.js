@@ -103,3 +103,15 @@ export function inserirParagrafo(body, paragrafo) {
     partes.splice(i, 0, paragrafo);
     return partes.join('\n\n');
 }
+
+// Automático (R$ 10): a IA escreve até N emails por dia, só em vaga compatível
+// (o mesmo corte do botão grande de Vagas). O envio das 9h manda a semana pelo
+// melhor match primeiro, então as N com IA são as mais aderentes do dia.
+// Automático + IA (R$ 29): `true`, todas.
+export const MATCH_MINIMO_IA = 50;
+
+export function iaNestaVaga({ limite, usadasHoje = 0, matchScore = 0 }) {
+    if (limite === true) return true;
+    const n = Number(limite) || 0;
+    return n > 0 && usadasHoje < n && Number(matchScore) >= MATCH_MINIMO_IA;
+}

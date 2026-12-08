@@ -79,7 +79,7 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
     // Plano "Automático + IA": um parágrafo sobre ESTA vaga entra no modelo (emailIa.js).
     // Email editado pela pessoa vai como ela escreveu.
     const tpl = editado ? { subject: editado.subject, body: editado.body }
-        : await modeloComIa(await resolveTemplate(userId, lang), { user, profile, job, lang });
+        : await modeloComIa(await resolveTemplate(userId, lang), { user, profile, job, lang, matchScore: match.score });
     const rendered = renderEmail({ subjectTemplate: tpl.subject, bodyTemplate: tpl.body, user, profile, job, lang });
 
     // Plano com IA e versão aprovada para este tipo de vaga: vai a versão (cvVersoes.js).
@@ -110,9 +110,9 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
     }
 
     const [created] = await sql`
-        insert into "Applications" ("UserId", "JobId", "Status", "MatchScore", "Subject", "Body", "SentAt", "CvVersaoId", "CvVersaoNome", "PerfilId")
+        insert into "Applications" ("UserId", "JobId", "Status", "MatchScore", "Subject", "Body", "SentAt", "CvVersaoId", "CvVersaoNome", "PerfilId", "EmailIa")
         values (${userId}, ${jobId}, 'sent', ${match.score}, ${rendered.subject}, ${rendered.text}, now(),
-                ${versao?.versaoId ?? null}, ${versao?.nome ?? null}, ${perfilId ? Number(perfilId) : null})
+                ${versao?.versaoId ?? null}, ${versao?.nome ?? null}, ${perfilId ? Number(perfilId) : null}, ${!!tpl.comIa})
         returning "Id"`;
 
     // A vaga saiu do conjunto "ainda não candidatadas": derruba o memo do

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validarParagrafo, lerResposta, inserirParagrafo, limparParagrafo, mensagemParaIa, PARAGRAFO_MAX } from '../services/emailIaLogic.js';
+import { validarParagrafo, lerResposta, inserirParagrafo, limparParagrafo, mensagemParaIa, PARAGRAFO_MAX, iaNestaVaga } from '../services/emailIaLogic.js';
 import { PLANS, planOf } from '../config/plans.js';
 
 const CV = 'Desenvolvedor .NET com 5 anos de experiência. Migrei 12 APIs para .NET 8 na Acme. React 18, SQL Server.';
@@ -53,13 +53,30 @@ test('a mensagem leva currículo e vaga, nunca o email do recrutador', () => {
     assert.ok(!m.includes('rh@acme.com'));
 });
 
-test('plano Automático + IA: R$ 100, 100 por dia, com email da IA; o Automático não tem', () => {
-    assert.equal(PLANS.iaplus.price, 100);
+test('planos: Automático + IA a R$ 29 com IA em todo email; Automático com 10 por dia; grátis sem', () => {
+    assert.equal(PLANS.iaplus.price, 29);
     assert.equal(PLANS.iaplus.dailyLimit, 100);
     assert.equal(planOf('iaplus').emailIa, true);
     assert.ok(planOf('iaplus').autoSend, 'tem tudo do Automático (envio às 9h, dois perfis)');
-    assert.ok(!planOf('starter').emailIa);
+    assert.equal(planOf('starter').emailIa, 10);
+    assert.equal(planOf('starter').dailyLimit, 50);
     assert.ok(!planOf('free').emailIa);
+});
+
+test('Automático: a IA só nas 10 do dia, e só em vaga compatível', () => {
+    assert.equal(iaNestaVaga({ limite: 10, usadasHoje: 0, matchScore: 80 }), true);
+    assert.equal(iaNestaVaga({ limite: 10, usadasHoje: 9, matchScore: 50 }), true);
+    assert.equal(iaNestaVaga({ limite: 10, usadasHoje: 10, matchScore: 95 }), false, 'a 11ª vai com o modelo');
+    assert.equal(iaNestaVaga({ limite: 10, usadasHoje: 0, matchScore: 49 }), false, 'vaga pouco compatível não gasta a IA');
+    assert.equal(iaNestaVaga({ limite: true, usadasHoje: 500, matchScore: 0 }), true, 'Automático + IA: todas');
+    assert.equal(iaNestaVaga({ limite: 0, matchScore: 100 }), false);
+});
+
+test('o envio grava se saiu com a IA (é o que conta as 10 do dia)', () => {
+    const sender = readFileSync(new URL('../services/sender.js', import.meta.url), 'utf8');
+    assert.match(sender, /"PerfilId", "EmailIa"\)/);
+    assert.match(sender, /\$\{!!tpl\.comIa\}/);
+    assert.match(sender, /matchScore: match\.score/);
 });
 
 test('o checkout aceita o plano novo e o envio passa pela IA só sem email editado', () => {

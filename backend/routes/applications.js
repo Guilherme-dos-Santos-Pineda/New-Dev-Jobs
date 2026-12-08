@@ -11,6 +11,7 @@ import { invalidateMatches, perfilDaVaga } from '../services/jobsQuery.js';
 import { perfilDoUsuario } from '../services/perfis.js';
 import { emailEditado } from '../services/emailEditado.js';
 import { idiomaDaVaga } from '../services/classify.js';
+import { computeMatch } from '../services/matching.js';
 import { linkDoPost, buscaDoPost } from '../services/linkDoPost.js';
 import { avisarEmailVoltou } from '../services/emailVoltou.js';
 import { opcoesDeBloqueio, aplicarBloqueio } from '../services/bloquearRecrutadorLogic.js';
@@ -37,6 +38,8 @@ function shapeApp(a) {
         emailVoltou: !!a.EmailVoltou,
         // Por qual perfil saiu (segundo perfil, perfis.js). Vazio = principal.
         perfilId: a.PerfilId ? String(a.PerfilId) : null,
+        // O email saiu com o parágrafo da IA (emailIa.js).
+        emailIa: !!a.EmailIa,
     };
 }
 
@@ -148,7 +151,7 @@ router.post('/preview', requireAuth, async (req, res) => {
     // Vaga real com o modelo da pessoa: a prévia mostra o parágrafo da IA (plano
     // "Automático + IA"), e o envio reaproveita o mesmo, sem pagar duas vezes.
     const comIa = job && req.body?.subject == null && req.body?.body == null
-        ? await modeloComIa(tpl, { user: req.user, profile, job, lang }) : tpl;
+        ? await modeloComIa(tpl, { user: req.user, profile, job, lang, matchScore: profile ? computeMatch(profile, job).score : 0 }) : tpl;
     const subjectTemplate = req.body?.subject != null ? String(req.body.subject) : comIa.subject;
     const bodyTemplate = req.body?.body != null ? String(req.body.body) : comIa.body;
 

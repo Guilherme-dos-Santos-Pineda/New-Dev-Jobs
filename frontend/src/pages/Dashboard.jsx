@@ -510,6 +510,9 @@ export default function Dashboard() {
                                         <div className="hint">{t('Vale só para esta vaga. O modelo do seu perfil não muda.')}</div>
                                     </div>
                                 ) : <div className="ep-corpo">{previa.corpo ?? previa.dados.text}</div>}
+                                {previa.dados.emailIa && !previa.editando && previa.corpo == null && (
+                                    <div className="hint"><i className="ti ti-sparkles" /> {t('A IA escreveu um parágrafo sobre esta vaga, só com o que está no seu currículo.')}</div>
+                                )}
                                 <div className="ep-anexo">
                                     {previa.dados.attachment
                                         ? <><i className="ti ti-paperclip" /> {previa.dados.attachment}</>

@@ -71,7 +71,7 @@ test('o plano à venda é o de R$ 10, com 50 envios por dia', () => {
 
 test('o checkout só vende o que está à venda', async () => {
     const rota = await readFile(new URL('../routes/billing.js', import.meta.url), 'utf8');
-    assert.match(rota, /checkoutSchema = z\.object\(\{ plan: z\.enum\(\['starter'\]\) \}\)/);
+    assert.match(rota, /checkoutSchema = z\.object\(\{ plan: z\.enum\(\['starter', 'iaplus'\]\) \}\)/);
 });
 
 test('ritmo: a semana sai toda, o estoque antigo é dividido pelos dias do plano (11/11/2026)', () => {

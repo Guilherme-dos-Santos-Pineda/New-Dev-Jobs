@@ -173,6 +173,7 @@ Isto NÃO dá acesso de admin.`)) return;
                                         <select className="select" value={plano} onChange={(e) => setPlano(e.target.value)} disabled={concedendo} aria-label="Plano">
                                             <option value="free">Free</option>
                                             <option value="starter">Starter</option>
+                                            <option value="iaplus">Automático + IA</option>
                                             <option value="pro">Pro</option>
                                         </select>
                                         {plano !== 'free' && (

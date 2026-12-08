@@ -858,6 +858,7 @@ const EN = {
     "Receba no celular quando chegar vaga nova pro seu perfil.": "Get notified on your phone when new jobs match your profile.",
     "Ativar neste aparelho": "Turn on for this device",
     "Direto da recrutadora": "Straight from the recruiter",
+    'A IA escreveu um parágrafo sobre esta vaga, só com o que está no seu currículo.': 'The AI wrote a paragraph about this job, using only what is in your resume.',
     // Segundo perfil (08/12/2026)
     'Perfil principal': 'Main profile',
     'pausado': 'paused',

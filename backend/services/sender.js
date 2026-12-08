@@ -15,6 +15,7 @@ import { emailDeContatoValido, ehErroDeDestinatario } from './emailContato.js';
 import { premiarIndicacao } from './indicacao.js';
 import { emailsBloqueados } from './emailVoltou.js';
 import { perfilDoUsuario } from './perfis.js';
+import { modeloComIa } from './emailIa.js';
 
 class ApplyError extends Error {
     constructor(message, status = 400) { super(message); this.status = status; }
@@ -75,7 +76,10 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
 
     const match = computeMatch(profile, job);
     const lang = idiomaDaVaga(job);
-    const tpl = editado ? { subject: editado.subject, body: editado.body } : await resolveTemplate(userId, lang);
+    // Plano "Automático + IA": um parágrafo sobre ESTA vaga entra no modelo (emailIa.js).
+    // Email editado pela pessoa vai como ela escreveu.
+    const tpl = editado ? { subject: editado.subject, body: editado.body }
+        : await modeloComIa(await resolveTemplate(userId, lang), { user, profile, job, lang });
     const rendered = renderEmail({ subjectTemplate: tpl.subject, bodyTemplate: tpl.body, user, profile, job, lang });
 
     // Plano com IA e versão aprovada para este tipo de vaga: vai a versão (cvVersoes.js).

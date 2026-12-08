@@ -1,3 +1,4 @@
+import { modeloComIa } from '../services/emailIa.js';
 import { Router } from 'express';
 import sql from '../lib/sql.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -144,8 +145,12 @@ router.post('/preview', requireAuth, async (req, res) => {
     // Sem idioma no pedido (prévia de uma vaga), vale o mesmo do envio.
     const lang = req.body?.lang ? String(req.body.lang) : (job ? idiomaDaVaga(job) : 'pt');
     const tpl = await resolveTemplate(req.user.Id, lang);
-    const subjectTemplate = req.body?.subject != null ? String(req.body.subject) : tpl.subject;
-    const bodyTemplate = req.body?.body != null ? String(req.body.body) : tpl.body;
+    // Vaga real com o modelo da pessoa: a prévia mostra o parágrafo da IA (plano
+    // "Automático + IA"), e o envio reaproveita o mesmo, sem pagar duas vezes.
+    const comIa = job && req.body?.subject == null && req.body?.body == null
+        ? await modeloComIa(tpl, { user: req.user, profile, job, lang }) : tpl;
+    const subjectTemplate = req.body?.subject != null ? String(req.body.subject) : comIa.subject;
+    const bodyTemplate = req.body?.body != null ? String(req.body.body) : comIa.body;
 
     const rendered = renderEmail({ subjectTemplate, bodyTemplate, user, profile, job: sample, lang });
     res.json({
@@ -157,6 +162,7 @@ router.post('/preview', requireAuth, async (req, res) => {
             company: sample.Company,
             title: sample.JobTitle,
             attachment: profile?.CvName || null,
+            emailIa: !!comIa.comIa,
         },
     });
 });

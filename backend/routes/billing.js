@@ -59,7 +59,7 @@ router.get('/convite', requireAuth, async (req, res) => {
     }
 });
 
-const checkoutSchema = z.object({ plan: z.enum(['starter']) });
+const checkoutSchema = z.object({ plan: z.enum(['starter', 'iaplus']) });
 router.post('/checkout', requireAuth, validate(checkoutSchema), async (req, res) => {
     // A trava é aqui, não só no botão: com a chave desligada ninguém compra,
     // nem chamando a API direto.
@@ -168,7 +168,7 @@ router.post('/portal', requireAuth, async (req, res) => {
 });
 
 // POST /api/billing/set-plan  { plan, userId? } — troca de plano manual (ADMIN/suporte)
-const setPlanSchema = z.object({ plan: z.enum(['free', 'starter', 'pro']), userId: z.string().uuid().optional() });
+const setPlanSchema = z.object({ plan: z.enum(['free', 'starter', 'iaplus', 'pro']), userId: z.string().uuid().optional() });
 router.post('/set-plan', requireAdmin, validate(setPlanSchema), async (req, res) => {
     const target = req.body.userId || req.user.Id;
     const updated = await sql`update "Users" set "Plan" = ${req.body.plan} where "Id" = ${target} returning "Id"`;

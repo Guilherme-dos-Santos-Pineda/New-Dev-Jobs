@@ -34,7 +34,7 @@ export default function OfertaPlano() {
 
     const promo = user.promocao;
     const temAutomatico = !!user.planLimits?.autoSend;
-    const renovavel = temAutomatico && user.plan === 'starter' && !!user.planExpiresAt;
+    const renovavel = temAutomatico && ['starter', 'iaplus'].includes(user.plan) && !!user.planExpiresAt;
     const diasRestantes = renovavel ? Math.max(0, Math.ceil((user.planExpiresAt - Date.now()) / DIA_MS)) : null;
     const dias = 30 + (promo?.diasExtra || 0);
 

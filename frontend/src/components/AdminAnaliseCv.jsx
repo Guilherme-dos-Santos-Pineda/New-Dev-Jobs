@@ -111,7 +111,7 @@ export default function AdminAnaliseCv() {
                 </div>
                 <div className="muted" style={{ fontSize: 12.5, marginTop: 12, lineHeight: 1.55 }}>
                     Quanto cada um usa (análises e currículos adaptados somam): <b>teste grátis de 48 h</b> a partir do primeiro uso, com 1 análise e 1 currículo adaptado;
-                    depois, <b>plano de IA</b> por R$ 5 (30 dias, 10 usos), que quem comprou o Automático já ganha junto. As extras de cada pessoa somam aos dois.
+                    depois, a IA vem junto dos planos pagos (30 dias, 10 usos). O plano de IA avulso de R$ 5 saiu de venda em 08/12/2026. As extras de cada pessoa somam aos dois.
                 </div>
             </div>
 

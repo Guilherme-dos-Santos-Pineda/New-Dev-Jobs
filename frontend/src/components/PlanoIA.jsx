@@ -32,7 +32,7 @@ export function AvisoIA({ ia }) {
         texto = t('IA liberada até {quando}: restam {n} de 10 usos (análises e currículos adaptados somam).', { quando: dia(ia.ate), n: ia.restantes });
     } else {
         icone = 'ti-lock';
-        texto = <>{t('Seu teste grátis de 48 horas acabou. Para continuar, veja o plano de IA em')} <Link to="/app/assinatura">{t('Assinatura')}</Link>.</>;
+        texto = <>{t('Seu teste grátis de 48 horas acabou. A IA no currículo vem junto do plano Automático, em')} <Link to="/app/assinatura">{t('Assinatura')}</Link>.</>;
     }
 
     function fechar() {

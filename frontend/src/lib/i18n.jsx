@@ -261,7 +261,7 @@ const EN = {
     'Teste grátis de 48 horas: a partir do primeiro uso, você tem 1 análise e 1 currículo adaptado a um tipo de vaga.': '48-hour free trial: from your first use, you get 1 review and 1 résumé adapted to a job type.',
     'Teste grátis até {quando}: restam {a} análise(s) e {v} currículo(s) adaptado(s).': 'Free trial until {quando}: {a} review(s) and {v} adapted résumé(s) left.',
     'IA liberada até {quando}: restam {n} de 10 usos (análises e currículos adaptados somam).': 'AI unlocked until {quando}: {n} of 10 uses left (reviews and adapted résumés add up).',
-    'Seu teste grátis de 48 horas acabou. Para continuar, veja o plano de IA em': 'Your 48-hour free trial is over. To continue, see the AI plan in',
+    'Seu teste grátis de 48 horas acabou. A IA no currículo vem junto do plano Automático, em': 'Your 48-hour free trial is over. The AI résumé comes with the Automatic plan, in',
     'Fechar aviso': 'Close notice',
     'A IA analisa seu currículo e faz uma versão para cada tipo de vaga, que vai nos seus envios depois que você aprova.': 'The AI reviews your résumé and makes a version for each job type, which goes with your applications after you approve it.',
     'pagamento único · 30 dias': 'one-time payment · 30 days',

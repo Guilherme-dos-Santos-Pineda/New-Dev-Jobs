@@ -54,7 +54,7 @@ export const PLANS = {
         desc: 'Cada recrutador recebe um email feito para a vaga dele.',
         features: ['nas 10 vagas mais compatíveis do dia, a IA lê o anúncio e adapta o seu currículo àquela vaga', 'a IA escreve o email de TODAS as vagas, ligando a sua experiência ao que cada uma pede', 'sem inventar: o que não está no seu currículo não entra', 'dois perfis, cada um com o seu currículo e os seus filtros', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático'],
     },
-    // A IA no currículo NÃO é um Plan: é um plano à parte (R$ 5, iaLogic.js) que
+    // A IA no currículo NÃO é um Plan: era um plano à parte (R$ 5, iaLogic.js, fora de venda desde 08/12/2026) que
     // soma com este. Quem compra o Automático ganha a IA junto (grantOneTime).
     pro: {
         // Fora de venda: fica para quem já tem (concessão), que não perde nada.

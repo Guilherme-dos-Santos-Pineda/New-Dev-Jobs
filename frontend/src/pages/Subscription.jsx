@@ -7,7 +7,6 @@ import { useToast } from '../components/Toast.jsx';
 import { useCachedResource } from '../lib/useCachedResource.js';
 import { useT } from '../lib/i18n.jsx';
 import AutoEnvio from '../components/AutoEnvio.jsx';
-import { CartaoPlanoIa } from '../components/PlanoIA.jsx';
 
 const money = (cents, currency = 'brl') =>
     ((cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: (currency || 'brl').toUpperCase() });
@@ -151,9 +150,6 @@ export default function Subscription() {
     const currentPrice = currentPlan?.price || 0; // só permite upgrade (preço maior); sem downgrade
     const hasFilter = fStatus !== 'all' || fMethod !== 'all' || fPeriod !== 'all' || !!query.trim();
 
-    // O plano de IA (R$ 5) é à parte do Automático: aparece aqui para quem procura onde comprar.
-    const [ia, setIa] = useState(null);
-    useEffect(() => { api.analiseCv().then((e) => setIa(e?.ia || null)).catch(() => {}); }, []);
 
     return (
         <div className="page" style={{ maxWidth: 1080 }}>
@@ -383,9 +379,6 @@ export default function Subscription() {
                         );
                     })}
             </div>
-            {!loadingPlans && ia && ia.modo !== 'admin' && !user?.planLimits?.autoSend && (
-                <CartaoPlanoIa ia={ia} disponivel={stripeEnabled} compacto />
-            )}
 
             {/* Rodapé: plano atual + contato */}
             <div className="sub-foot">

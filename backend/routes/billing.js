@@ -90,9 +90,12 @@ router.post('/checkout', requireAuth, validate(checkoutSchema), async (req, res)
     }
 });
 
-// POST /api/billing/checkout-ia — o plano de IA (R$ 5, 30 dias, 10 usos). Rota
-// própria, para não mexer no checkout do Automático. Volta para Currículo IA.
+// POST /api/billing/checkout-ia — o plano de IA avulso (R$ 5, 30 dias, 10 usos).
+// FORA DE VENDA desde 08/12/2026 (decisão do dono): a IA no currículo vem nos planos
+// pagos. A rota recusa; o webhook continua concedendo, para um Pix pago depois.
+const IA_AVULSA_A_VENDA = false;
 router.post('/checkout-ia', requireAuth, async (req, res) => {
+    if (!IA_AVULSA_A_VENDA) return res.status(410).json({ error: 'A IA no currículo agora vem junto do plano Automático, em Assinatura.' });
     if (!compraLiberada(req.user.Email)) return res.status(403).json({ error: 'As compras estão desativadas no momento.' });
     if (!stripeConfigured) return res.status(503).json({ error: 'Pagamentos indisponíveis no momento.' });
     try {

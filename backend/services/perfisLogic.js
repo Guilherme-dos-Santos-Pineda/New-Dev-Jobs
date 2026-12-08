@@ -20,8 +20,9 @@ export const NOME_MAX = 40;
 export const MAX_PERFIS_PAGO = 2;
 
 /** Quantos perfis o plano permite. Grátis: 1. */
+// Dois perfis só no "Automático + IA" (`perfis: 2`, decisão do dono, 08/12/2026).
 export function maxPerfis(plano) {
-    return plano?.autoSend ? MAX_PERFIS_PAGO : 1;
+    return plano?.perfis >= 2 ? MAX_PERFIS_PAGO : 1;
 }
 
 /** Só os campos próprios, para gravar em "Dados". */

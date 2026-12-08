@@ -60,7 +60,8 @@ export async function vagaComIa(user, matchScore) {
     catch { return false; }
 }
 
-async function textoDoCv(cvPath) {
+/** Texto do PDF do currículo, guardado (o currículo sob medida usa o mesmo). */
+export async function textoDoCv(cvPath) {
     const guardado = textos.ler(cvPath);
     if (guardado !== undefined) return guardado;
     const texto = (await pdfToText(await getCvBuffer(cvPath))).trim();

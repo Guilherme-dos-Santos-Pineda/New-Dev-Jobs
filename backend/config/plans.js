@@ -38,7 +38,7 @@ export const PLANS = {
         desc: 'Você para de entrar todo dia para mandar currículo: a gente manda por você.',
         // Lista curta de propósito (08/12/2026): com nove itens em cada cartão, o dono
         // achou a tela confusa. Só entra o que existe no código.
-        features: ['seu currículo sai sozinho todo dia às 9h', 'até 50 envios por dia, em vez de 20', 'a IA escreve o email das 10 vagas mais compatíveis do dia, e você vê antes de sair', 'dois perfis, cada um com o seu currículo', 'análise do currículo e um currículo por tipo de vaga, com IA', 'um robô que busca vagas novas pelo seu perfil', 'manda de novo ao mesmo recrutador em 15 dias, em vez de 30'],
+        features: ['seu currículo sai sozinho todo dia às 9h', 'até 50 envios por dia, em vez de 20', 'a IA escreve o email das 10 vagas mais compatíveis do dia, e você vê antes de sair', 'análise do currículo e um currículo por tipo de vaga, com IA', 'um robô que busca vagas novas pelo seu perfil', 'manda de novo ao mesmo recrutador em 15 dias, em vez de 30'],
     },
     // "Automático + IA" (decisão do dono, 08/12/2026): R$ 29, até 100 por dia, e a IA
     // escreve em TODO email um parágrafo sobre a vaga (services/emailIa.js, `emailIa: true`).
@@ -47,9 +47,12 @@ export const PLANS = {
     // vagas do seu perfil", nunca "100 por dia".
     iaplus: {
         label: 'Automático + IA', dailyLimit: 100, allowManual: true, autoSend: true, emailIa: true, priority: 7,
+        // cvPorVaga: nas 10 vagas compatíveis do dia, a IA adapta o currículo àquela vaga
+        // (services/cvSobMedida.js). perfis: 2 = segundo perfil (perfisLogic.js).
+        cvPorVaga: 10, perfis: 2,
         price: 29, period: 'pagamento único · 30 dias', popular: false,
         desc: 'Cada recrutador recebe um email feito para a vaga dele.',
-        features: ['a IA escreve o email de TODAS as vagas, ligando a sua experiência ao que cada uma pede', 'só com o que está no seu currículo: número que não está nele não entra', 'você vê o email da IA antes de sair', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático'],
+        features: ['nas 10 vagas mais compatíveis do dia, a IA lê o anúncio e adapta o seu currículo àquela vaga', 'a IA escreve o email de TODAS as vagas, ligando a sua experiência ao que cada uma pede', 'sem inventar: o que não está no seu currículo não entra', 'dois perfis, cada um com o seu currículo e os seus filtros', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático'],
     },
     // A IA no currículo NÃO é um Plan: é um plano à parte (R$ 5, iaLogic.js) que
     // soma com este. Quem compra o Automático ganha a IA junto (grantOneTime).

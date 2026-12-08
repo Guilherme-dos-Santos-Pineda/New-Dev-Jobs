@@ -16,6 +16,7 @@ import { premiarIndicacao } from './indicacao.js';
 import { emailsBloqueados } from './emailVoltou.js';
 import { perfilDoUsuario } from './perfis.js';
 import { modeloComIa } from './emailIa.js';
+import { curriculoParaVaga } from './cvSobMedida.js';
 
 class ApplyError extends Error {
     constructor(message, status = 400) { super(message); this.status = status; }
@@ -85,9 +86,12 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
     // Plano com IA e versão aprovada para este tipo de vaga: vai a versão (cvVersoes.js).
     // No segundo perfil vai sempre o currículo DELE: as versões da IA nasceram do
     // currículo do principal, e trocariam o currículo em inglês por um em português.
+    // Plano "Automático + IA": nas 10 vagas compatíveis do dia, a IA adapta o
+    // currículo a ESTA vaga (cvSobMedida.js); sem isso, a versão por tipo ou o PDF.
     const versao = sobMedida
         ? { buffer: await curriculoEmPdf(sobMedida, { lang }), filename: nomeDoAnexo(sobMedida.nome || user.Name), versaoId: null, area: 'vaga', nome: 'Sob medida (MCP)' }
-        : perfilId ? null : await versaoParaEnvio(user, job);
+        : (await curriculoParaVaga({ user, profile, job, lang, matchScore: match.score }))
+            || (perfilId ? null : await versaoParaEnvio(user, job));
     const cvBuffer = versao ? versao.buffer : await getCvBuffer(profile.CvPath);
     const nomeDoArquivo = versao ? versao.filename : profile.CvName;
     if (versao) console.log(`📎 envio com a versão ${versao.versaoId} (${versao.area}) do currículo, user ${userId}`);

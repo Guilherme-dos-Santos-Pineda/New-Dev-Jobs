@@ -62,7 +62,7 @@ router.get('/', requireAuth, async (req, res) => {
 // POST /api/perfis { nome } — cria o segundo perfil (só plano pago, um só).
 router.post('/', requireAuth, async (req, res) => {
     if (!(await perfisDisponivel())) return res.status(503).json({ error: 'Ainda não disponível.' });
-    if (maxPerfis(planOf(req.user.Plan)) < 2) return res.status(402).json({ error: 'O segundo perfil faz parte do plano pago.', upgrade: true });
+    if (maxPerfis(planOf(req.user.Plan)) < 2) return res.status(402).json({ error: 'O segundo perfil faz parte do plano Automático + IA.', upgrade: true });
     if (await extraGuardado(req.user.Id)) return res.status(409).json({ error: 'Você já tem dois perfis.' });
     const nome = limparNome(req.body?.nome) || 'Segundo perfil';
     const { dailyLimit } = await planUsage(req.user.Id, req.user.Plan);

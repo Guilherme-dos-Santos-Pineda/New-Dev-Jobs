@@ -304,7 +304,7 @@ export default function Profile() {
             </div>
 
             <PerfisSeletor dados={perfis} ativo={ativo} onTrocar={trocarPerfil}
-                onCriar={user?.planLimits?.autoSend ? criarPerfil : null} criando={criando} />
+                onCriar={criarPerfil} criando={criando} />
 
             {perfis?.extra && (
                 <div className="card perfis-card">
@@ -337,7 +337,7 @@ export default function Profile() {
                     )}
                     {!perfis.extra.ativo && (
                         <div className="notice info" style={{ marginBottom: 0 }}>
-                            <i className="ti ti-info-circle" /><span>{t('O segundo perfil faz parte do plano pago. Ele fica guardado e volta a enviar quando o plano voltar.')}</span>
+                            <i className="ti ti-info-circle" /><span>{t('O segundo perfil faz parte do plano Automático + IA. Ele fica guardado e volta a enviar quando você tiver esse plano.')}</span>
                         </div>
                     )}
                 </div>

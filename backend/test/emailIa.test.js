@@ -85,3 +85,20 @@ test('o checkout aceita o plano novo e o envio passa pela IA só sem email edita
     const sender = readFileSync(new URL('../services/sender.js', import.meta.url), 'utf8');
     assert.match(sender, /editado \? \{ subject: editado\.subject, body: editado\.body \}\s*: await modeloComIa/);
 });
+
+test('currículo sob medida: só no Automático + IA, 10 por dia, mesmo prompt que proíbe inventar', async () => {
+    const { SISTEMA_VAGA, cvNestaVaga, mensagemParaVaga } = await import('../services/cvSobMedidaLogic.js');
+    assert.equal(planOf('iaplus').cvPorVaga, 10);
+    assert.ok(!planOf('starter').cvPorVaga);
+    assert.equal(planOf('iaplus').perfis, 2);
+    assert.ok(!planOf('starter').perfis, 'dois perfis só no Automático + IA');
+    assert.match(SISTEMA_VAGA, /UMA vaga específica/);
+    assert.match(SISTEMA_VAGA, /NUNCA invente empresa, cargo, data/);
+    assert.equal(cvNestaVaga({ limite: 10, usadasHoje: 10, matchScore: 90 }), false);
+    assert.equal(cvNestaVaga({ limite: 10, usadasHoje: 3, matchScore: 70 }), true);
+    const m = mensagemParaVaga('CV', { JobTitle: 'Dev Java', Company: 'Ebix', Email: 'rh@ebix.com', Description: 'Java e Spring' }, { area: 'backend' });
+    assert.match(m, /Dev Java/);
+    assert.ok(!m.includes('rh@ebix.com'), 'o email do recrutador não vai para a IA');
+    const sender = readFileSync(new URL('../services/sender.js', import.meta.url), 'utf8');
+    assert.match(sender, /await curriculoParaVaga\(\{ user, profile, job, lang, matchScore: match\.score \}\)\)\s*\|\| \(perfilId \? null : await versaoParaEnvio/);
+});

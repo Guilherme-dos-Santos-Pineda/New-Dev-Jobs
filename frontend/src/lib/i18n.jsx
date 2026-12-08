@@ -884,7 +884,7 @@ const EN = {
     'Divisão dos envios do dia': 'Daily send split',
     'Se um perfil não tiver vaga para a parte dele, o outro usa o que sobrar. Uma vaga nunca sai pelos dois.': 'If one profile runs out of jobs for its share, the other uses what is left. A job is never sent from both.',
     'Salvar divisão': 'Save split',
-    'O segundo perfil faz parte do plano pago. Ele fica guardado e volta a enviar quando o plano voltar.': 'The second profile is part of the paid plan. It stays saved and starts sending again when the plan is back.',
+    'O segundo perfil faz parte do plano Automático + IA. Ele fica guardado e volta a enviar quando você tiver esse plano.': 'The second profile is part of the Automatic + AI plan. It stays saved and starts sending again when you have that plan.',
     'As empresas bloqueadas valem para os dois perfis. Para mudar, abra o perfil principal.': 'Blocked companies apply to both profiles. To change them, open the main profile.',
 };
 const DICT = { pt: {}, en: EN };

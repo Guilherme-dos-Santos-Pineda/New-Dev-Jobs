@@ -73,7 +73,8 @@ test('cota, nome e quem pode ter dois perfis', () => {
     assert.equal(cotaValida('x', 20), 10);
     assert.equal(limparNome('  Gestão <b>\n Exterior '), 'Gestão b Exterior');
     assert.equal(maxPerfis(PLANS.free), 1);
-    assert.equal(maxPerfis(PLANS.starter), 2);
+    assert.equal(maxPerfis(PLANS.starter), 1, 'dois perfis só no Automático + IA');
+    assert.equal(maxPerfis(PLANS.iaplus), 2);
 });
 
 test('o envio usa o currículo do segundo perfil, sem a versão da IA do principal', async () => {

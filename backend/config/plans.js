@@ -49,10 +49,11 @@ export const PLANS = {
         label: 'Automático + IA', dailyLimit: 100, allowManual: true, autoSend: true, emailIa: true, priority: 7,
         // cvPorVaga: nas 10 vagas compatíveis do dia, a IA adapta o currículo àquela vaga
         // (services/cvSobMedida.js). perfis: 2 = segundo perfil (perfisLogic.js).
-        cvPorVaga: 10, perfis: 2,
+        // cvEstilo: fonte, tamanho, layout e cor do currículo da IA, e 5 pedidos por dia à IA (cvEstilo.js).
+        cvPorVaga: 10, perfis: 2, cvEstilo: true,
         price: 29, period: 'pagamento único · 30 dias', popular: false,
         desc: 'Cada recrutador recebe um email feito para a vaga dele.',
-        features: ['nas 10 vagas mais compatíveis do dia, a IA lê o anúncio e adapta o seu currículo àquela vaga', 'a IA escreve o email de TODAS as vagas, ligando a sua experiência ao que cada uma pede', 'sem inventar: o que não está no seu currículo não entra', 'dois perfis, cada um com o seu currículo e os seus filtros', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático'],
+        features: ['nas 10 vagas mais compatíveis do dia, a IA lê o anúncio e adapta o seu currículo àquela vaga', 'a IA escreve o email de TODAS as vagas, ligando a sua experiência ao que cada uma pede', 'sem inventar: o que não está no seu currículo não entra', 'dois perfis, cada um com o seu currículo e os seus filtros', 'você escolhe fonte, tamanho, cor e layout do currículo da IA, ou pede o ajuste à própria IA', 'até 100 envios por dia, conforme as vagas do seu perfil', 'tudo do Automático'],
     },
     // A IA no currículo NÃO é um Plan: era um plano à parte (R$ 5, iaLogic.js, fora de venda desde 08/12/2026) que
     // soma com este. Quem compra o Automático ganha a IA junto (grantOneTime).

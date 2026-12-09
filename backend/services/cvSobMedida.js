@@ -4,6 +4,8 @@ import { planOf } from '../config/plans.js';
 import { criarCacheLimitado } from '../lib/cacheLimitado.js';
 import { textoDoCv } from './emailIa.js';
 import { curriculoEmPdf, nomeDoAnexo } from './cvPdf.js';
+import { estiloDoUsuario } from './cvEstilo.js';
+import { chaveDoEstilo } from './cvEstiloLogic.js';
 import { lerVersao } from './cvVersoesLogic.js';
 import { SISTEMA_VAGA, mensagemParaVaga, cvNestaVaga, NOME_SOB_MEDIDA } from './cvSobMedidaLogic.js';
 
@@ -16,7 +18,9 @@ import { SISTEMA_VAGA, mensagemParaVaga, cvNestaVaga, NOME_SOB_MEDIDA } from './
 
 const MODELO = process.env.CV_AI_MODEL || 'gpt-5.4-mini';
 const TEMPO_MAXIMO_MS = 90_000;
-const prontos = criarCacheLimitado(8 * 1024 * 1024); // pessoa:vaga:cv -> PDF
+const prontos = criarCacheLimitado(8 * 1024 * 1024); // pessoa:vaga:cv:estilo -> PDF
+// O texto que a IA escreveu, separado do PDF: trocar a aparência não chama a IA de novo.
+const textos = criarCacheLimitado(4 * 1024 * 1024); // pessoa:vaga:cv -> JSON
 const contagem = { dia: '', chamadas: 0, falhas: 0, tokens: 0 };
 const MAX_GERAL_DIA = Number(process.env.CV_VAGA_MAX_DIA) || 1500;
 
@@ -67,8 +71,15 @@ export async function curriculoParaVaga({ user, profile, job, lang, matchScore =
         if (!cvNestaVaga({ limite, usadasHoje: await usadasHoje(user.Id), matchScore })) return null;
         const chave = `${user.Id}:${job.Id}:${profile.CvPath}:${lang}`;
         const area = job.Area || 'other';
-        let buffer = prontos.ler(chave);
-        let curriculo = null;
+        const estilo = estiloDoUsuario(user);
+        const chavePdf = `${chave}:${estilo ? chaveDoEstilo(estilo) : 'padrao'}`;
+        let buffer = prontos.ler(chavePdf);
+        const guardado = textos.ler(chave);
+        let curriculo = guardado ? JSON.parse(guardado.toString()) : null;
+        if (!buffer && curriculo) {
+            buffer = await curriculoEmPdf(curriculo, { lang, estilo });
+            prontos.guardar(chavePdf, buffer);
+        }
         if (!buffer) {
             if (contagem.dia !== hoje()) Object.assign(contagem, { dia: hoje(), chamadas: 0, falhas: 0, tokens: 0 });
             if (contagem.chamadas >= MAX_GERAL_DIA) return null;
@@ -79,8 +90,9 @@ export async function curriculoParaVaga({ user, profile, job, lang, matchScore =
             const lido = lerVersao(conteudo, texto);
             if (!lido?.curriculo) { contagem.falhas += 1; return null; }
             curriculo = lido.curriculo;
-            buffer = await curriculoEmPdf(curriculo, { lang });
-            prontos.guardar(chave, buffer);
+            textos.guardar(chave, Buffer.from(JSON.stringify(curriculo)));
+            buffer = await curriculoEmPdf(curriculo, { lang, estilo });
+            prontos.guardar(chavePdf, buffer);
         }
         return { buffer, filename: nomeDoAnexo(curriculo?.nome || user.Name), versaoId: null, area, nome: NOME_SOB_MEDIDA, curriculo };
     } catch (e) {

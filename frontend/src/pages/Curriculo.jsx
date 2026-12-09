@@ -32,6 +32,10 @@ export function CabecalhoIA({ versoes, ia }) {
                         <i className="ti ti-files" />
                         <span><b>{t('Um currículo por tipo de vaga')}</b><small>{t('A IA adapta, você aprova, os envios usam')}</small></span>
                     </NavLink>
+                    <NavLink to="/app/curriculo/aparencia" role="tab" className={({ isActive }) => `ia-aba ${isActive ? 'on' : ''}`}>
+                        <i className="ti ti-palette" />
+                        <span><b>{t('Aparência')}</b><small>{t('Fonte, cor e layout do currículo da IA')}</small></span>
+                    </NavLink>
                 </div>
             )}
         </>

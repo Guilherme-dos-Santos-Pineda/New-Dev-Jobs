@@ -27,6 +27,7 @@ import publicRoutes from './routes/public.js';
 import retornoRoutes from './routes/retorno.js';
 import analiseCvRoutes from './routes/analiseCv.js';
 import cvVersoesRoutes from './routes/cvVersoes.js';
+import cvEstiloRoutes from './routes/cvEstilo.js';
 import indicacaoRoutes from './routes/indicacao.js';
 import pushRoutes from './routes/push.js';
 import mcpRoutes from './routes/mcp.js';
@@ -109,6 +110,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/retorno', retornoRoutes);
 app.use('/api/curriculo/analise', analiseCvRoutes);
 app.use('/api/curriculo/versoes', cvVersoesRoutes);
+app.use('/api/curriculo/estilo', cvEstiloRoutes);
 app.use('/api/indicacao', indicacaoRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api/mcp', mcpRoutes); // MCP com a chave pessoal (teste, só o dono)

@@ -7,6 +7,8 @@ import { idiomaDaVaga, areaDaVaga, areaForaDeTI } from './classify.js';
 import { estadoIaDe, registrarUso } from './iaPlano.js';
 import { criarCacheLimitado } from '../lib/cacheLimitado.js';
 import { curriculoEmPdf, nomeDoAnexo } from './cvPdf.js';
+import { estiloDoUsuario } from './cvEstilo.js';
+import { chaveDoEstilo } from './cvEstiloLogic.js';
 import { MIN_TEXTO_CV, formaDoCurriculo, curriculoTemConteudo } from './analiseCvLogic.js';
 import { controleGlobal, ajusteDe } from './analiseCv.js';
 import { gruposDoFeed, SISTEMA_VERSAO, mensagemVersao, lerVersao, AREA_LEGIVEL, escolherVersao } from './cvVersoesLogic.js';
@@ -230,10 +232,12 @@ export async function versaoParaEnvio(user, job) {
         const linhas = await sql`select * from "CvVersoes" where "UserId" = ${user.Id} and "Status" = 'aprovada' and "Area" = ${area}`;
         const v = escolherVersao({ area, lang }, linhas.map(forma));
         if (!v) return null;
-        const chave = `${v.id}:${new Date(v.aprovadaEm || 0).getTime()}`;
+        // A aparência escolhida (só no Automático + IA) entra na chave: estilo novo, PDF novo.
+        const estilo = estiloDoUsuario(user);
+        const chave = `${v.id}:${new Date(v.aprovadaEm || 0).getTime()}:${estilo ? chaveDoEstilo(estilo) : 'padrao'}`;
         let buffer = pdfs.ler(chave);
         if (!buffer) {
-            buffer = await curriculoEmPdf(v.curriculo, { lang: v.lang });
+            buffer = await curriculoEmPdf(v.curriculo, { lang: v.lang, estilo });
             pdfs.guardar(chave, buffer);
         }
         const nome = `${v.areaNome}${v.lang === 'en' ? ' (inglês)' : ''}`;

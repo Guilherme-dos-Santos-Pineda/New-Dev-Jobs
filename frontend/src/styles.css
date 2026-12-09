@@ -2312,7 +2312,7 @@ button.link-sutil { background: none; border: 0; padding: 0; cursor: pointer; fo
 .det-problema-ok { font-size: 13px; color: var(--color-text-secondary); display: inline-flex; align-items: center; gap: 6px; }
 
 /* ===== Currículo com IA: abas e passo a passo (pages/Curriculo.jsx, VersoesCurriculo.jsx) ===== */
-.ia-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; }
+.ia-abas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 4px 0 16px; }
 .ia-aba { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--color-border); color: inherit; text-decoration: none; background: var(--color-bg-secondary); }
 .ia-aba > i { font-size: 22px; opacity: .8; }
 .ia-aba span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -2510,3 +2510,45 @@ button.link-sutil { background: none; border: 0; padding: 0; cursor: pointer; fo
 /* Assinatura: a IA no currículo avulsa, fora da grade dos planos (08/12/2026). */
 .plano-ia-linha { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; padding: 14px 16px; font-size: 13.5px; }
 .plano-ia-linha .muted { font-size: 13px; }
+
+/* Aparência do currículo da IA (AparenciaCurriculo.jsx, só no Automático + IA) */
+.ap-grade { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 16px; align-items: start; }
+.ap-controles { display: flex; flex-direction: column; gap: 14px; }
+.ap-controles .card { margin: 0; }
+.ap-titulo { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
+.ap-pedido { display: flex; gap: 8px; }
+.ap-pedido .input { flex: 1; min-width: 0; }
+.ap-exemplos { margin-top: 10px; }
+.ap-exemplos .chip { font-size: 12px; }
+.ap-hint { margin: 10px 0 0; }
+.ap-controles .why { margin-top: 10px; }
+.why.warn { border-color: rgba(234, 179, 8, .4); }
+.why.warn i { color: #eab308; }
+.ap-layouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.ap-layout { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-bg-secondary); color: inherit; cursor: pointer; font: inherit; }
+.ap-layout small { color: var(--color-text-secondary); font-size: 11.5px; line-height: 1.3; }
+.ap-layout.on { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); background: transparent; }
+.ap-campo { margin-bottom: 14px; }
+.ap-cores { display: flex; gap: 10px; flex-wrap: wrap; }
+.ap-cor { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--color-surface); box-shadow: 0 0 0 1px var(--color-border); cursor: pointer; }
+.ap-cor.on { box-shadow: 0 0 0 2px var(--color-accent); }
+.ap-secoes { list-style: none; margin: 0; padding: 0; }
+.ap-secoes li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--color-border); }
+.ap-secoes li:last-child { border-bottom: none; }
+.ap-secoes li.oculta label { color: var(--color-text-tertiary); text-decoration: line-through; }
+.ap-secoes label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.ap-secoes span { display: flex; gap: 2px; }
+.ap-acoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ap-previa { position: sticky; top: 16px; margin: 0; }
+.ap-previa-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.ap-previa-topo .muted { font-size: 12.5px; flex: 1; }
+.ap-pdf { width: 100%; height: 78vh; min-height: 520px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; }
+.ap-bloqueado { display: flex; gap: 14px; align-items: flex-start; }
+.ap-bloqueado > i { font-size: 26px; color: var(--color-accent); }
+.ap-bloqueado h3 { margin: 0 0 6px; }
+@media (max-width: 900px) {
+    .ap-grade { grid-template-columns: 1fr; }
+    .ap-previa { position: static; }
+    /* No celular o navegador não mostra PDF dentro da página: fica o botão "Abrir". */
+    .ap-pdf { display: none; }
+}

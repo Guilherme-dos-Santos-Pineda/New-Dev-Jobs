@@ -1,0 +1,8 @@
+Fontes do currículo em PDF (backend/services/cvPdf.js), subconjunto "latin" do Fontsource.
+Todas sob a SIL Open Font License 1.1 (https://openfontlicense.org):
+- Inter (c) The Inter Project Authors
+- Roboto (c) Google
+- Lato (c) Łukasz Dziedzic
+- Merriweather (c) Sorkin Type
+- Source Serif 4 (c) Adobe
+A OFL permite embutir as fontes em documentos e redistribuí-las junto do software.

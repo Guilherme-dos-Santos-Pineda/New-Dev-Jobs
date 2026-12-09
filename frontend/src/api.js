@@ -196,6 +196,17 @@ export const api = {
     aprovarVersaoCv: (id) => request('POST', `/curriculo/versoes/${encodeURIComponent(id)}/aprovar`),
     apagarVersaoCv: (id) => request('DELETE', `/curriculo/versoes/${encodeURIComponent(id)}`),
     editarVersaoCv: (id, curriculo) => request('PUT', `/curriculo/versoes/${encodeURIComponent(id)}`, { curriculo }),
+    // Aparência do currículo da IA (só no Automático + IA): fonte, layout, cor, pedido à IA.
+    estiloCv: () => request('GET', '/curriculo/estilo'),
+    salvarEstiloCv: (estilo) => request('PUT', '/curriculo/estilo', { estilo }),
+    pedirEstiloCv: (pedido, estilo) => request('POST', '/curriculo/estilo/ia', { pedido, estilo }),
+    previaEstiloCv: async (estilo) => {
+        const r = await fetch(`${API_BASE}/api/curriculo/estilo/previa`, {
+            method: 'POST', headers: { ...(await authHeader()), 'Content-Type': 'application/json' }, body: JSON.stringify({ estilo }),
+        });
+        if (!r.ok) throw new Error('Não deu para montar a prévia.');
+        return { blob: await r.blob(), exemplo: r.headers.get('X-Cv-Exemplo') === '1' };
+    },
     // Vagas remotas do dia + post pronto para divulgar (igual para todos).
     // O post pronto so vem com ?post=1 E se o usuario for admin (checado no servidor).
     getHighlights: ({ post } = {}) => request('GET', `/highlights${post ? '?post=1' : ''}`),

@@ -7,6 +7,7 @@ import { remetente } from './nomeUsuario.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
 import { versaoParaEnvio } from './cvVersoes.js';
 import { curriculoEmPdf, nomeDoAnexo } from './cvPdf.js';
+import { estiloDoUsuario } from './cvEstilo.js';
 import { resolveTemplate } from '../routes/templates.js';
 import { invalidateMatches, bloqueadaPeloUsuario } from './jobsQuery.js';
 import { jaContatado, enderecos } from './mesmoRecrutador.js';
@@ -89,7 +90,7 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
     // Plano "Automático + IA": nas 10 vagas compatíveis do dia, a IA adapta o
     // currículo a ESTA vaga (cvSobMedida.js); sem isso, a versão por tipo ou o PDF.
     const versao = sobMedida
-        ? { buffer: await curriculoEmPdf(sobMedida, { lang }), filename: nomeDoAnexo(sobMedida.nome || user.Name), versaoId: null, area: 'vaga', nome: 'Sob medida (MCP)' }
+        ? { buffer: await curriculoEmPdf(sobMedida, { lang, estilo: estiloDoUsuario(user) }), filename: nomeDoAnexo(sobMedida.nome || user.Name), versaoId: null, area: 'vaga', nome: 'Sob medida (MCP)' }
         : (await curriculoParaVaga({ user, profile, job, lang, matchScore: match.score }))
             || (perfilId ? null : await versaoParaEnvio(user, job));
     const cvBuffer = versao ? versao.buffer : await getCvBuffer(profile.CvPath);

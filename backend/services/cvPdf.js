@@ -40,6 +40,21 @@ export function semLembretes(texto) {
         .trim();
 }
 
+// Largura de texto guardada por fonte: com fonte embutida cada medida custa ~0,2 ms
+// (o fontkit monta a linha a cada chamada), e o currículo mede milhares de palavras.
+// A largura é linear no tamanho: guarda a de tamanho 1 e multiplica.
+const larguras = new Map();
+function larg(fonte, texto, tamanho) {
+    const chave = `${fonte.idLargura || '?'}:${texto}`;
+    let w = larguras.get(chave);
+    if (w === undefined) {
+        if (larguras.size > 60000) larguras.clear();
+        w = fonte.widthOfTextAtSize(texto, 1000) / 1000;
+        if (fonte.idLargura) larguras.set(chave, w);
+    }
+    return w * tamanho;
+}
+
 /** Quebra o texto em linhas que cabem na largura. */
 function quebrar(texto, fonte, tamanho, largura) {
     return quebrarRico([{ t: texto, f: fonte }], tamanho, largura).map((l) => l.map((p) => p.t).join(''));
@@ -60,23 +75,23 @@ function quebrarRico(trechos, tamanho, largura) {
         }
     }
     const linhas = [];
-    let atual = [], larg = 0;
+    let atual = [], ocupado = 0;
     for (let i = 0; i < palavras.length; i++) {
         const w = palavras[i];
         const sep = atual.length && palavras[i - 1].espaco ? ' ' : '';
-        const extra = w.f.widthOfTextAtSize(sep + w.t, tamanho);
-        if (atual.length && larg + extra > largura) {
-            linhas.push(atual); atual = []; larg = 0;
-            atual.push({ t: w.t, f: w.f }); larg = w.f.widthOfTextAtSize(w.t, tamanho);
+        const extra = larg(w.f, sep + w.t, tamanho);
+        if (atual.length && ocupado + extra > largura) {
+            linhas.push(atual); atual = []; ocupado = 0;
+            atual.push({ t: w.t, f: w.f }); ocupado = larg(w.f, w.t, tamanho);
         } else {
-            atual.push({ t: sep + w.t, f: w.f }); larg += extra;
+            atual.push({ t: sep + w.t, f: w.f }); ocupado += extra;
         }
     }
     if (atual.length) linhas.push(atual);
     return linhas;
 }
 
-const larguraRica = (linha, tamanho) => linha.reduce((s, p) => s + p.f.widthOfTextAtSize(p.t, tamanho), 0);
+const larguraRica = (linha, tamanho) => linha.reduce((s, p) => s + larg(p.f, p.t, tamanho), 0);
 
 // Pedaço do contato que vira link no PDF (email, LinkedIn, GitHub, site).
 function linkDoContato(pedaco) {
@@ -97,13 +112,16 @@ function linkDoContato(pedaco) {
  */
 export async function curriculoEmPdf(cv, { lang = 'pt', estilo = null } = {}) {
     const e = normalizarEstilo(estilo);
+    // Primeiro só MEDE (sem desenhar nem salvar) cada escala; desenha uma vez, na escolhida.
+    // Desenhar com fonte embutida custa ~2 ms por linha: medir quatro vezes e desenhar uma
+    // levou a prévia de ~1,2 s para a casa dos 200 ms.
     let melhor = null;
     for (const escala of [1, 0.96, 0.92, 0.88]) {
-        const r = await montar(cv, lang, escala, e);
-        if (!melhor || r.paginas < melhor.paginas) melhor = r;
-        if (r.paginas === 1 || r.usoUltima >= 0.2) { melhor = r.paginas <= melhor.paginas ? r : melhor; break; }
+        const r = await montar(cv, lang, escala, e, false);
+        if (!melhor || r.paginas < melhor.paginas) melhor = { ...r, escala };
+        if (r.paginas === 1 || r.usoUltima >= 0.2) { if (r.paginas <= melhor.paginas) melhor = { ...r, escala }; break; }
     }
-    return melhor.buffer;
+    return (await montar(cv, lang, melhor.escala, e, true)).buffer;
 }
 
 // Arquivos das fontes (OFL, em backend/assets/fontes), lidos uma vez só.
@@ -116,25 +134,45 @@ function lerFonte(arquivo, peso) {
     return bytesDeFonte.get(chave);
 }
 
+// O pdf-lib passa cada linha pelo `layout` do fontkit (ligaduras, ajustes do OpenType):
+// ~2 ms por linha, e o PDF nem usa os ajustes (desenha cada letra pela largura dela).
+// Letra a letra, guardado, dá o mesmo desenho em uma fração do tempo.
+function letraALetra(pdfFont) {
+    const fk = pdfFont.embedder?.font;
+    if (!fk?.glyphForCodePoint) return;
+    const glifos = new Map();
+    fk.layout = (texto) => ({
+        glyphs: Array.from(String(texto), (c) => {
+            let g = glifos.get(c);
+            if (!g) { g = fk.glyphForCodePoint(c.codePointAt(0)); glifos.set(c, g); }
+            return g;
+        }),
+    });
+}
+
 async function fontesDoEstilo(doc, fonte) {
     const arquivo = FONTES[fonte]?.arquivo;
     if (arquivo) {
         try {
             doc.registerFontkit(fontkit);
-            return {
-                normal: await doc.embedFont(lerFonte(arquivo, 400), { subset: true }),
-                negrito: await doc.embedFont(lerFonte(arquivo, 700), { subset: true }),
-            };
+            const normal = await doc.embedFont(lerFonte(arquivo, 400), { subset: true });
+            const negrito = await doc.embedFont(lerFonte(arquivo, 700), { subset: true });
+            normal.idLargura = `${arquivo}-400`; negrito.idLargura = `${arquivo}-700`;
+            letraALetra(normal); letraALetra(negrito);
+            return { normal, negrito };
         } catch (err) {
             console.warn(`cv-pdf: fonte ${fonte} falhou, vai Helvetica (${err.message})`);
         }
     }
-    return { normal: await doc.embedFont(StandardFonts.Helvetica), negrito: await doc.embedFont(StandardFonts.HelveticaBold) };
+    const normal = await doc.embedFont(StandardFonts.Helvetica);
+    const negrito = await doc.embedFont(StandardFonts.HelveticaBold);
+    normal.idLargura = 'helvetica-400'; negrito.idLargura = 'helvetica-700';
+    return { normal, negrito };
 }
 
 const ESPACO = { compacto: { gap: 0.75, entre: 1.24 }, normal: { gap: 1, entre: 1.32 }, amplo: { gap: 1.25, entre: 1.42 } };
 
-async function montar(cv, lang, escala, estilo) {
+async function montar(cv, lang, escala, estilo, desenhar = true) {
     const R = ROTULOS[lang === 'en' ? 'en' : 'pt'];
     const doc = await PDFDocument.create();
     const { normal, negrito } = await fontesDoEstilo(doc, estilo.fonte);
@@ -165,10 +203,16 @@ async function montar(cv, lang, escala, estilo) {
 
     const largura = A4[0] - MARGEM * 2;
     const util = A4[1] - MARGEM * 2;
-    let pagina = doc.addPage(A4);
+    // Só medindo: a página existe (para contar), mas nada é desenhado.
+    const novaPagina = () => {
+        const p = doc.addPage(A4);
+        if (!desenhar) p.drawText = p.drawLine = p.drawRectangle = () => {};
+        return p;
+    };
+    let pagina = novaPagina();
     let y = A4[1] - MARGEM;
     const espaco = (h) => {
-        if (y - h < MARGEM) { pagina = doc.addPage(A4); y = A4[1] - MARGEM; }
+        if (y - h < MARGEM) { pagina = novaPagina(); y = A4[1] - MARGEM; }
     };
     // Trechos seguidos na mesma fonte saem num traço só: palavra a palavra, o leitor de PDF
     // que troca a fonte por outra de largura diferente grudava as palavras.
@@ -180,10 +224,11 @@ async function montar(cv, lang, escala, estilo) {
         }
         for (const p of runs) {
             pagina.drawText(p.t, { x, y: y - tamanho, size: tamanho, font: p.f, color: cor });
-            x += p.f.widthOfTextAtSize(p.t, tamanho);
+            x += larg(p.f, p.t, tamanho);
         }
     };
     const link = (url, x, largLink, tamanho) => {
+        if (!desenhar) return;
         const annot = doc.context.obj({
             Type: 'Annot', Subtype: 'Link', Rect: [x, y - tamanho - 2, x + largLink, y + 1], Border: [0, 0, 0],
             A: { Type: 'Action', S: 'URI', URI: PDFString.of(url) },
@@ -243,7 +288,7 @@ async function montar(cv, lang, escala, estilo) {
         const tam = S(10.5), tamP = S(9);
         const esq = [{ t: limpo(principal), f: negrito }, ...(limpo(secundario) ? [{ t: `  ·  ${limpo(secundario)}`, f: normal }] : [])].filter((p) => p.t);
         const per = limpo(periodo);
-        const largPer = per ? normal.widthOfTextAtSize(per, tamP) : 0;
+        const largPer = per ? larg(normal, per, tamP) : 0;
         const cabe = largura - largPer - S(14);
         const juntos = per && cabe > largura * 0.5;
         const linhas = esq.length ? quebrarRico(esq, tam, juntos ? cabe : largura) : [];
@@ -271,21 +316,21 @@ async function montar(cv, lang, escala, estilo) {
         for (const p of pedacos) {
             const atual = linhas[linhas.length - 1];
             const teste = [...atual, p].join(sep);
-            if (atual.length && normal.widthOfTextAtSize(teste, tam) > largura) linhas.push([p]);
+            if (atual.length && larg(normal, teste, tam) > largura) linhas.push([p]);
             else atual.push(p);
         }
         for (const l of linhas) {
             espaco(tam * 1.35);
-            let x = centro ? MARGEM + (largura - normal.widthOfTextAtSize(l.join(sep), tam)) / 2 : MARGEM;
+            let x = centro ? MARGEM + (largura - larg(normal, l.join(sep), tam)) / 2 : MARGEM;
             l.forEach((p, i) => {
-                const larg = normal.widthOfTextAtSize(p, tam);
+                const largP = larg(normal, p, tam);
                 pagina.drawText(p, { x, y: y - tam, size: tam, font: normal, color: COR_SUAVE });
                 const url = linkDoContato(p);
-                if (url) link(url, x, larg, tam);
-                x += larg;
+                if (url) link(url, x, largP, tam);
+                x += largP;
                 if (i < l.length - 1) {
                     pagina.drawText(sep, { x, y: y - tam, size: tam, font: normal, color: COR_SUAVE });
-                    x += normal.widthOfTextAtSize(sep, tam);
+                    x += larg(normal, sep, tam);
                 }
             });
             y -= tam * 1.35;
@@ -342,7 +387,7 @@ async function montar(cv, lang, escala, estilo) {
 
     const paginas = doc.getPageCount();
     const usoUltima = (A4[1] - MARGEM - y) / util;
-    return { buffer: Buffer.from(await doc.save()), paginas, usoUltima };
+    return { buffer: desenhar ? Buffer.from(await doc.save()) : null, paginas, usoUltima };
 }
 
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useT } from '../lib/i18n.jsx';
@@ -11,18 +11,70 @@ import { CabecalhoIA } from './Curriculo.jsx';
 
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// pdf.js só nesta tela (chunk à parte): o celular não mostra PDF dentro da página,
+// então a prévia é desenhada em imagem, igual no computador e no celular. Build
+// "legacy" para o Safari do iPhone mais antigo.
+let pdfjsCarregando = null;
+function carregarPdfjs() {
+    pdfjsCarregando ||= Promise.all([
+        import('pdfjs-dist/legacy/build/pdf.min.mjs'),
+        import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker'),
+    ]).then(([pdfjs, Worker]) => {
+        pdfjs.GlobalWorkerOptions.workerPort = new Worker.default();
+        return pdfjs;
+    }).catch((e) => { pdfjsCarregando = null; throw e; });
+    return pdfjsCarregando;
+}
+
+/** As páginas do PDF em imagem, na largura do quadro. */
+function PaginasPdf({ blob, onFalha }) {
+    const caixa = useRef(null);
+    useEffect(() => {
+        if (!blob) return undefined;
+        let cancelado = false;
+        (async () => {
+            const pdfjs = await carregarPdfjs();
+            const doc = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+            try {
+                const largura = caixa.current?.clientWidth || 600;
+                const nitidez = Math.min(2, window.devicePixelRatio || 1);
+                const telas = [];
+                for (let i = 1; i <= doc.numPages; i++) {
+                    const pagina = await doc.getPage(i);
+                    const base = pagina.getViewport({ scale: 1 });
+                    const vista = pagina.getViewport({ scale: (largura / base.width) * nitidez });
+                    const tela = document.createElement('canvas');
+                    tela.width = vista.width; tela.height = vista.height;
+                    tela.className = 'ap-pagina';
+                    await pagina.render({ canvasContext: tela.getContext('2d'), viewport: vista }).promise;
+                    if (cancelado) return;
+                    telas.push(tela);
+                }
+                if (!cancelado && caixa.current) caixa.current.replaceChildren(...telas);
+            } finally {
+                doc.destroy();
+            }
+        })().catch(() => { if (!cancelado) onFalha?.(); });
+        return () => { cancelado = true; };
+    }, [blob, onFalha]);
+    return <div className="ap-paginas" ref={caixa} />;
+}
+
 export default function AparenciaCurriculo() {
     const { t } = useT();
     const [dados, setDados] = useState(null);
     const [erro, setErro] = useState('');
     const [estilo, setEstilo] = useState(null);
     const [salvo, setSalvo] = useState(null);
-    const [previa, setPrevia] = useState({ url: '', exemplo: false, carregando: false });
+    const [previa, setPrevia] = useState({ url: '', blob: null, exemplo: false, carregando: false });
+    const [previaAberta, setPreviaAberta] = useState(false);
+    const [semImagem, setSemImagem] = useState(false);
     const [pedido, setPedido] = useState('');
     const [ia, setIa] = useState({ enviando: false, resposta: null, erro: '' });
     const [aviso, setAviso] = useState('');
     const [salvando, setSalvando] = useState(false);
     const trava = useRef(false);
+    const marcarSemImagem = useCallback(() => setSemImagem(true), []);
     const urlAtual = useRef('');
 
     useEffect(() => {
@@ -44,11 +96,11 @@ export default function AparenciaCurriculo() {
                 const url = URL.createObjectURL(blob);
                 if (urlAtual.current) URL.revokeObjectURL(urlAtual.current);
                 urlAtual.current = url;
-                setPrevia({ url, exemplo, carregando: false });
+                setPrevia({ url, blob, exemplo, carregando: false });
             } catch {
                 if (vivo) setPrevia((p) => ({ ...p, carregando: false }));
             }
-        }, 500);
+        }, 300);
         return () => { vivo = false; clearTimeout(timer); };
     }, [estilo]);
     useEffect(() => () => { if (urlAtual.current) URL.revokeObjectURL(urlAtual.current); }, []);
@@ -217,16 +269,25 @@ export default function AparenciaCurriculo() {
                     {aviso && <div className="why ok"><i className="ti ti-circle-check" />{aviso}</div>}
                 </div>
 
-                <div className="card ap-previa">
+                <div className={`card ap-previa ${previaAberta ? 'aberta' : ''}`}>
                     <div className="ap-previa-topo">
                         <b>{t('Prévia')}</b>
                         <span className="muted">{previa.carregando ? t('Atualizando…') : previa.exemplo ? t('Currículo de exemplo: você ainda não tem um currículo da IA') : t('Seu currículo mais recente da IA')}</span>
                         {previa.url && <a className="btn ghost sm" href={previa.url} target="_blank" rel="noreferrer"><i className="ti ti-external-link" /> {t('Abrir')}</a>}
+                        <button type="button" className="btn ghost sm ap-fechar" aria-label={t('Fechar')} onClick={() => setPreviaAberta(false)}><i className="ti ti-x" /></button>
                     </div>
-                    {previa.url
-                        ? <iframe className="ap-pdf" title={t('Prévia do currículo')} src={`${previa.url}#toolbar=0&navpanes=0`} />
-                        : <p className="muted">{t('Montando a prévia…')}</p>}
+                    {!previa.url && <p className="muted">{t('Montando a prévia…')}</p>}
+                    {previa.url && !semImagem && <PaginasPdf blob={previa.blob} onFalha={marcarSemImagem} />}
+                    {previa.url && semImagem && <iframe className="ap-pdf" title={t('Prévia do currículo')} src={`${previa.url}#toolbar=0&navpanes=0`} />}
                 </div>
+            </div>
+
+            {/* Celular: a prévia abre em tela cheia, e o salvar fica sempre à mão. */}
+            <div className="ap-barra">
+                <button type="button" className="btn sm" onClick={() => setPreviaAberta(true)}>
+                    <i className="ti ti-eye" /> {previa.carregando ? t('Atualizando…') : t('Ver prévia')}
+                </button>
+                <button type="button" className="btn primary sm" disabled={!mudou || salvando} onClick={salvar}>{salvando ? t('Salvando…') : t('Salvar')}</button>
             </div>
         </div>
     );

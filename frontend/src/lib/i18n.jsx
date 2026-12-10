@@ -8,6 +8,7 @@ import { createContext, useContext, useCallback, useState } from 'react';
 
 const EN = {
     // Aparência do currículo da IA (AparenciaCurriculo.jsx)
+    "Ver prévia": "See preview",
     "Abrir": "Open",
     "Ajustando…": "Adjusting…",
     "Ajustar": "Adjust",

@@ -132,3 +132,19 @@ test('passesFilters: respeita o estado marcado', () => {
     assert.equal(passesFilters(vaga, { Region: 'br', ShowPcd: true, States: ['SP'] }), false);
     assert.equal(passesFilters(vaga, { Region: 'br', ShowPcd: true, States: ['PE'] }), true);
 });
+
+test('presencial fora do Brasil sai para quem marcou estado (relato de 10/12/2026)', () => {
+    const p = { Region: 'ambos', States: ['RJ', 'MG'], Modalities: ['remoto', 'presencial'] };
+    // O post real: local "Portugal", email .pt, sem dizer a modalidade (vira presencial).
+    const wafx = { JobTitle: 'Java Developer', Location: 'Portugal', Email: 'selecao@wafx.pt', Description: 'Estamos a crescer e a recrutar! Envie o seu currículo.' };
+    assert.equal(foraDoLocal(wafx, p), true);
+    assert.equal(foraDoLocal({ ...wafx, Modality: 'hibrido' }, p), true);
+    assert.equal(foraDoLocal({ ...wafx, Location: null, Modality: 'presencial' }, p), true);
+    // Remota de fora continua.
+    assert.equal(foraDoLocal({ ...wafx, Modality: 'remoto' }, p), false);
+    // Sem estado marcado, nada muda.
+    assert.equal(foraDoLocal(wafx, { Region: 'ambos' }), false);
+    // Sem prova de que é de fora, continua passando (local que a lista não conhece).
+    assert.equal(foraDoLocal(hibrida('Itabuna'), p), false);
+    assert.equal(foraDoLocal(hibrida(null), p), false);
+});

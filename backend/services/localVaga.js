@@ -1,4 +1,4 @@
-import { detectModality, parseArr } from './classify.js';
+import { detectModality, jobIsBR, parseArr, regioesDaVaga } from './classify.js';
 
 // =========================
 // Filtro por estado e cidade
@@ -66,6 +66,13 @@ export function foraDoLocal(job, profile) {
 
     const modalidades = detectModality(job);
     if (!modalidades || modalidades.includes('remoto')) return false;
+
+    // Presencial ou híbrida FORA do Brasil nunca fica no estado ou cidade marcado
+    // (relato de 10/12/2026: "presencial só no RJ ou MG, internacional só remota" e
+    // chegou presencial em Portugal). Sem UF brasileira o filtro deixava passar.
+    // Só com prova de que é de fora (o local ou o domínio dizem o país): `jobIsBR`
+    // sozinho dá "não" também para vaga sem sinal nenhum, que continua passando.
+    if (!jobIsBR(job) && regioesDaVaga(job).length) return true;
 
     const local = localDaVaga(job);
     if (!local.ufs.size) return false;

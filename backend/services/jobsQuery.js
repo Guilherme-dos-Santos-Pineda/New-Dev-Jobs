@@ -1,11 +1,12 @@
 import sql from '../lib/sql.js';
 import { vagasComEmailBloqueado } from './emailVoltou.js';
 import { computeMatch } from './matching.js';
-import { detectArea, detectLevel, detectModality, jobIsBR, areaDaVaga, nivelDaVaga, areaForaDeTI, contratoDaVaga, vagaEmEspanhol, regioesDaVaga, vagaDeLideranca } from './classify.js';
+import { detectArea, detectLevel, detectModality, jobIsBR, areaDaVaga, nivelDaVaga, areaForaDeTI, contratoDaVaga, vagaEmEspanhol, regioesDaVaga } from './classify.js';
 import { idsComDislike } from './jobFeedback.js';
 import { vagasDoFeed } from './feedCache.js';
 import { emailDeContatoValido, LIKE_EMAIL } from './emailContato.js';
-import { expandirAreas, AREAS_FORA_DE_TI, AREA_LIDERANCA } from '../config/areas.js';
+import { expandirAreas, AREAS_FORA_DE_TI } from '../config/areas.js';
+import { liderancaDaVaga, soLideranca } from './lideranca.js';
 import { FILTRO_DATA_ATIVO } from '../config/filtroData.js';
 import { niveisAceitos } from '../config/niveis.js';
 import { umaPorRecrutador, contatadosRecentes, enderecos } from './mesmoRecrutador.js';
@@ -69,7 +70,7 @@ export function passesFilters(job, profile, { semEmail = false } = {}) {
     const foraDeTI = areaForaDeTIEscolhida(job, profile);
     // Liderança (opt-in, config/areas.js): "Gerente Comercial" é nontech no banco e
     // entra para quem marcou a área, como as de fora de TI.
-    const lideranca = parseArr(profile?.Areas).includes(AREA_LIDERANCA) && vagaDeLideranca(job);
+    const lideranca = liderancaDaVaga(job, profile?.Areas);
     if (!foraDeTI && !lideranca && areaDaVaga(job) === 'nontech') return false;
 
     // Vaga cujo "email" é telefone, link ou a palavra "informado" NUNCA entra.
@@ -158,6 +159,8 @@ export function passesFilters(job, profile, { semEmail = false } = {}) {
     const areas = expandirAreas(parseArr(profile.Areas));
     if (areas.length && !lideranca) {
         const area = foraDeTI || areaDaVaga(job);
+        // Título vago passa (pode ser qualquer coisa), menos para quem só quer liderança.
+        if (area === 'other' && soLideranca(profile.Areas)) return false;
         if (area !== 'other' && !areas.includes(area)) return false;
     }
     return true;
@@ -267,7 +270,6 @@ export function candidatasDoPerfil(vagas, profile, resolvidas = new Set(), { sem
     const paraFora = regiao === 'intl';
     const areas = new Set(expandirAreas(parseArr(profile?.Areas)));
     const querForaDeTI = AREAS_FORA_DE_TI.some((a) => areas.has(a));
-    const querLideranca = areas.has(AREA_LIDERANCA);
     const niveis = new Set(niveisAceitos(profile));
     const mods = parseArr(profile?.Modalities).map((m) => String(m).toLowerCase());
     const exigidas = parseArr(profile?.RequiredKeywords).filter(Boolean).map((k) => k.toLowerCase());
@@ -281,7 +283,7 @@ export function candidatasDoPerfil(vagas, profile, resolvidas = new Set(), { sem
         // Vaga que não deu para classificar PASSA: título ruim não é vaga ruim, e
         // o balde dos indefinidos tinha Tech Lead e Arquiteto de Software dentro.
         // Liderança atravessa as áreas: quem decide é passesFilters, abaixo.
-        if (querLideranca && vagaDeLideranca(j)) { /* não corta pela área */ } else if (j.Area === 'nontech') {
+        if (liderancaDaVaga(j, profile?.Areas)) { /* não corta pela área */ } else if (j.Area === 'nontech') {
             // Quem decide a área de fora de TI é passesFilters, abaixo.
             if (!querForaDeTI) continue;
         } else if (areas.size && j.Area != null && j.Area !== 'other' && !areas.has(j.Area)) continue;

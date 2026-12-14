@@ -67,6 +67,8 @@ export const AREAS_FORA_DE_TI = ['adm', 'financeiro', 'rh', 'compras', 'vendas',
  * Comercial" é nontech) e `vagaDeLideranca` (classify.js) decide pelo título.
  */
 export const AREA_LIDERANCA = 'lideranca';
+/** Só a liderança de tecnologia (services/lideranca.js). */
+export const AREA_LIDERANCA_TI = 'lideranca_ti';
 
 export function expandirAreas(escolhidas) {
     const lista = Array.isArray(escolhidas) ? escolhidas.filter(Boolean).map(String) : [];

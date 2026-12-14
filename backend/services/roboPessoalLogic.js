@@ -26,7 +26,7 @@ const TERMO = {
     po: 'product owner', erp: 'SAP', suporte: 'suporte TI',
     adm: 'administrativo', financeiro: 'financeiro', rh: 'RH', engenharia: 'engenharia',
     vendas: 'vendas', marketing: 'marketing', operacoes: 'logística', compras: 'compras', juridico: 'jurídico',
-    lideranca: 'gerente',
+    lideranca: 'gerente', lideranca_ti: 'gerente de TI',
 };
 const NIVEL = { estagio: 'estágio', junior: 'júnior', pleno: 'pleno', senior: 'sênior' };
 const ORDEM = ['estagio', 'junior', 'pleno', 'senior', 'lead', 'manager'];

@@ -92,7 +92,8 @@ export const AREA_OPTIONS = [
     { value: 'juridico', label: 'Jurídico', icone: 'ti-scale', desc: 'Advocacia, assistente jurídico, estágio em direito' },
     { value: 'engenharia', label: 'Engenharia / Indústria / Manutenção', icone: 'ti-tool', desc: 'Engenharia, obras, manutenção, técnicos, offshore' },
     // Atravessa as outras: AREA_LIDERANCA (backend/config/areas.js), lida pelo título.
-    { value: 'lideranca', label: 'Liderança / Gestão', icone: 'ti-crown', desc: 'Gerência, diretoria, C-level, supervisão e coordenação, de TI ou não' },
+    { value: 'lideranca_ti', label: 'Liderança em tecnologia', icone: 'ti-crown', desc: 'Gerência, coordenação, head e C-level de TI' },
+    { value: 'lideranca', label: 'Liderança / Gestão (qualquer área)', icone: 'ti-briefcase', desc: 'Gerência, diretoria, C-level, supervisão e coordenação, de TI ou não' },
 ];
 
 export const LEVEL_OPTIONS = [

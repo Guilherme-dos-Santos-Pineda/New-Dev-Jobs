@@ -84,3 +84,10 @@ test('o envio usa o currículo do segundo perfil, sem a versão da IA do princip
     const worker = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
     assert.match(worker, /select "Status", "PerfilId" from "SendQueue"/);
 });
+
+test('cota 0 tira o segundo perfil do envio automático, nem com a sobra do principal', () => {
+    assert.deepEqual(dividirCota(100, 0, 10, 80), { principal: 10, extra: 0 });
+    assert.deepEqual(dividirCota(100, 0, 200, 80), { principal: 100, extra: 0 });
+    // Cota 1 continua recebendo a sobra (regra de sempre).
+    assert.deepEqual(dividirCota(100, 1, 10, 80), { principal: 10, extra: 80 });
+});

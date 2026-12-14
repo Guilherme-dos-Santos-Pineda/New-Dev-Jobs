@@ -18,7 +18,10 @@ dotenv.config({ path: resolve(ROOT, '../../.env') });
 const { default: sql } = await import('../lib/sql.js');
 const { getMatches, invalidateMatches, passesFilters } = await import('../services/jobsQuery.js');
 const { feedbackDisponivel } = await import('../services/jobFeedback.js');
-const { enderecos, contatadosRecentes } = await import('../services/mesmoRecrutador.js');
+const { enderecos, marcasDaVaga, contatadosRecentes } = await import('../services/mesmoRecrutador.js');
+const { emailsBloqueados } = await import('../services/emailVoltou.js');
+const bloqueados = await emailsBloqueados();
+const { vagaDentroDaIdade } = await import('../config/idadeVaga.js');
 
 const todas = await sql`select * from "Jobs" order by "CreatedAt" desc, "Id" desc`;
 console.log(`base: ${todas.length} vagas\n`);
@@ -32,7 +35,10 @@ for (const u of users) {
     if (await feedbackDisponivel()) for (const r of await sql`select "JobId" from "JobFeedback" where "UserId"=${u.Id} and "Voto"=-1`) aplicadas.add(String(r.JobId));
     // Referencia: caminho ANTIGO (varredura completa em JS)
     const ref = new Set(todas
-        .filter(j => j.Email && !aplicadas.has(String(j.Id)))
+        // Post com mais de 6 meses sai na leitura do feed (config/idadeVaga.js, 25/11/2026).
+        .filter(j => j.Email && !aplicadas.has(String(j.Id)) && vagaDentroDaIdade(j))
+        // "Esse email voltou" (emailVoltou.js): vaga com o email inteiro bloqueado sai.
+        .filter(j => !enderecos(j.Email).every(e => bloqueados.has(e)))
         .filter(j => passesFilters(j, profile))
         .map(j => String(j.Id)));
 
@@ -42,10 +48,12 @@ for (const u of users) {
 
     // Uma vaga por recrutador (services/mesmoRecrutador.js): a que sobrou ou o
     // contato recente explicam a ausência das outras. Não é perda.
-    const recrutadorCoberto = new Set([...feed.flatMap(m => enderecos(m.email)), ...await contatadosRecentes(u.Id)]);
+    // Mesmo recrutador = endereço em comum OU mesmo cargo no mesmo domínio (chavesDaVaga).
+    const recrutadorCoberto = new Set([...feed.flatMap(m => marcasDaVaga(m.title, m.email)), ...await contatadosRecentes(u.Id)]);
     const porId = new Map(todas.map(j => [String(j.Id), j]));
-    const perdidas = [...ref].filter(id => !novo.has(id) && !enderecos(porId.get(id)?.Email).some(e => recrutadorCoberto.has(e)));
-    const extras   = [...novo].filter(id => !ref.has(id));
+    const perdidas = [...ref].filter(id => !novo.has(id) && !marcasDaVaga(porId.get(id)?.JobTitle, porId.get(id)?.Email).some(e => recrutadorCoberto.has(e)));
+    // Vaga que entrou na base durante a conferência não está em `todas`: não é extra.
+    const extras   = [...novo].filter(id => !ref.has(id) && porId.has(id));
     const capado   = ref.size > 1500;
     const ok = extras.length === 0 && (perdidas.length === 0 || capado);
     if (!ok) falhas++;

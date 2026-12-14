@@ -478,6 +478,33 @@ export function areaForaDeTI(job) {
     return AREAS_DO_TITULO.find(([, regra]) => regra.test(titulo))?.[0] ?? null;
 }
 
+// =========================
+// Liderança (área opt-in, 14/12/2026, pedido do dono)
+// =========================
+// Gerência, diretoria, C-level, supervisão e coordenação, de QUALQUER área (TI ou
+// não). Não é coluna gravada: lê o título na hora, como `areaForaDeTI`, então não
+// precisa de migration nem de CLASSIFY_VERSION. Fica de fora o que tem "manager" no
+// nome e não lidera gente (produto, projeto, contas, comunidade), o diretor de arte
+// e o tech lead (é cargo técnico). Só o título conta: a descrição cita "reporta ao
+// gerente" em metade das vagas.
+const LIDERANCA = /\b(?:gerente|gerencia|diretor|diretora|diretoria|director|superintendente|supervisor|supervisora|supervisao|coordenador|coordenadora|coordenacao|vice[- ]?presidente|vice[- ]?president|\bvp\b|ceo|cto|cfo|coo|cio|cmo|cpo|chro|ciso|c[- ]level|chief|manager|head\b(?!\s*-?\s*hunt)|lider(?!\s+tecnic)|team lead(?:er)?)\b/;
+const NAO_E_LIDERANCA = /product manager|experience manager|project manager|program(?:me)? manager|account manager|key account|community manager|social media|customer success manager|office manager|case manager|gerente de (?:contas?|projetos?|produtos?|programas?|relacionamento)|diretor[a]? de (?:arte|fotografia|cena|criacao)|art director|creative director|headhunter|tech lead|lider tecnic|scrum/;
+
+function tituloSemAcento(titulo) {
+    return String(titulo || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\((?:a|o|as|os|e|es)\)/g, '');
+}
+
+/** É vaga de liderança (gerência, diretoria, C-level, supervisão, coordenação)? */
+export function vagaDeLideranca(job) {
+    if (!job || job.AiClassification === REMOVIDA_PELO_ADMIN) return false;
+    const t = tituloSemAcento(job.JobTitle);
+    if (!LIDERANCA.test(t) || NAO_E_LIDERANCA.test(t)) return false;
+    if (VAGA_ENCERRADA.test(String(job.Description || '').toLowerCase().slice(0, 300))) return false;
+    // Saúde, ensino, limpeza... seguem sem público aqui, liderança ou não.
+    if (OUTRA_PROFISSAO.test(String(job.JobTitle || '').toLowerCase()) || OUTRA_PROFISSAO.test(t)) return false;
+    return true;
+}
+
 export function classifyJob(job) {
     return {
         area: areaDaVaga(job),

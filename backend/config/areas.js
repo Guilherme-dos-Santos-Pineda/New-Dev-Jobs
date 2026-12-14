@@ -60,6 +60,14 @@ const VIZINHAS = {
 // 46 vagas em 60 dias, todas com email, misturadas com logística e produção.
 export const AREAS_FORA_DE_TI = ['adm', 'financeiro', 'rh', 'compras', 'vendas', 'marketing', 'operacoes', 'juridico', 'engenharia'];
 
+/**
+ * Liderança (14/12/2026, pedido do dono): gerência, diretoria, C-level, supervisão e
+ * coordenação de QUALQUER área. Opt-in como as de fora de TI, mas atravessa as outras:
+ * a vaga continua com a área dela no banco ("Gerente de TI" é suporte, "Gerente
+ * Comercial" é nontech) e `vagaDeLideranca` (classify.js) decide pelo título.
+ */
+export const AREA_LIDERANCA = 'lideranca';
+
 export function expandirAreas(escolhidas) {
     const lista = Array.isArray(escolhidas) ? escolhidas.filter(Boolean).map(String) : [];
     if (!lista.length) return [];

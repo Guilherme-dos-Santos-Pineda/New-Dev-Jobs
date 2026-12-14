@@ -25,6 +25,7 @@ const NOME_AREA = {
     data: 'dados', devops: 'DevOps/infra', qa: 'QA', design: 'design', po: 'produto', suporte: 'suporte', erp: 'ERP/SAP',
     adm: 'administrativo', financeiro: 'financeiro', rh: 'RH', vendas: 'vendas', marketing: 'marketing',
     operacoes: 'operações', compras: 'compras e suprimentos', engenharia: 'engenharia', juridico: 'jurídico',
+    lideranca: 'liderança',
 };
 
 const lista = (v) => {

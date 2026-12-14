@@ -1,7 +1,7 @@
 import sql from '../lib/sql.js';
 import { planOf } from '../config/plans.js';
 import { ORDEM_NIVEIS } from '../config/niveis.js';
-import { expandirAreas, AREAS_FORA_DE_TI } from '../config/areas.js';
+import { expandirAreas, AREAS_FORA_DE_TI, AREA_LIDERANCA } from '../config/areas.js';
 import { recrutadoresDasAreas } from './recrutadorMonitoravel.js';
 
 // =========================
@@ -62,6 +62,7 @@ const TERMO_DA_AREA = {
     operacoes: 'logística',
     compras: 'compras',
     juridico: 'advogado',
+    lideranca: 'gerente',
 };
 
 // Onde o termo da busca não dá uma hashtag que alguém usa.
@@ -123,7 +124,8 @@ export function areasDosPerfis(perfis) {
     const todas = perfis.flatMap((p) => expandirAreas(lista(p.Areas)));
     // As de fora de TI ficam gravadas como 'nontech' (ver CLAUDE.md), e o
     // recrutador de logística que mais posta não é o que interessa aqui.
-    return [...new Set(todas)].filter((a) => !AREAS_FORA_DE_TI.includes(a));
+    // Liderança também: não é coluna gravada, atravessa as outras áreas.
+    return [...new Set(todas)].filter((a) => !AREAS_FORA_DE_TI.includes(a) && a !== AREA_LIDERANCA);
 }
 
 /** Chamado pelo robô a cada execução. Sem comprador, volta vazio e nada é gasto. */

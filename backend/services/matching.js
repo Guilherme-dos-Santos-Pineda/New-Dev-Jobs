@@ -2,8 +2,8 @@
 // Motor de matching perfil x vaga
 // =========================
 
-import { detectArea, nivelDaVaga, areaForaDeTI } from './classify.js';
-import { expandirAreas, AREAS_FORA_DE_TI } from '../config/areas.js';
+import { detectArea, nivelDaVaga, areaForaDeTI, vagaDeLideranca } from './classify.js';
+import { expandirAreas, AREAS_FORA_DE_TI, AREA_LIDERANCA } from '../config/areas.js';
 
 function parseSkills(value) {
     if (!value) return [];
@@ -69,7 +69,9 @@ export function computeMatch(profile, job) {
     // nada passaria do corte de 50%. Ter marcado a área é o sinal que existe.
     const userAreasCruas = parseSkills(profile?.Areas).map((a) => a.toLowerCase());
     const areaFora = userAreasCruas.some((a) => AREAS_FORA_DE_TI.includes(a)) ? areaForaDeTI(job || {}) : null;
-    const foraEscolhida = areaFora && userAreasCruas.includes(areaFora) ? areaFora : null;
+    const foraEscolhida = (areaFora && userAreasCruas.includes(areaFora) ? areaFora : null)
+        // Liderança: mesma lógica, o dicionário de skills é de tecnologia.
+        || (userAreasCruas.includes(AREA_LIDERANCA) && vagaDeLideranca(job || {}) ? AREA_LIDERANCA : null);
     if (foraEscolhida) skillScore = Math.max(skillScore, 60);
 
     // Ajuste por senioridade (múltiplos níveis aceitos).

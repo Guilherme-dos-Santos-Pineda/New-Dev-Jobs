@@ -67,6 +67,10 @@ export function cotaValida(cota, limiteDoDia) {
  */
 export function dividirCota(restam, cotaExtra, vagasPrincipal, vagasExtra) {
     const total = Math.max(0, restam);
+    // Cota 0 = o segundo perfil fica de fora do envio automático (só envio manual),
+    // nem com a sobra do principal. A tela não grava 0 (cotaValida, mínimo 1): é o
+    // admin segurando um perfil novo até a pessoa conferir as vagas (14/12/2026).
+    if (Number(cotaExtra) === 0) return { principal: Math.min(total, vagasPrincipal), extra: 0 };
     let extra = Math.min(Math.max(0, cotaExtra), total, vagasExtra);
     let principal = Math.min(total - extra, vagasPrincipal);
     // Sobrou do principal (pouca vaga nele)? O extra usa.

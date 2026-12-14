@@ -9,6 +9,7 @@ import { createContext, useContext, useCallback, useState } from 'react';
 const EN = {
     // Aparência do currículo da IA (AparenciaCurriculo.jsx)
     "Ver prévia": "See preview",
+    "Este perfil está fora do envio automático: as vagas dele aparecem para você enviar quando quiser. Para ligar, escolha a divisão acima e salve.": "This profile is out of automatic sending: its jobs show up for you to send whenever you want. To turn it on, choose the split above and save.",
     "Abrir": "Open",
     "Ajustando…": "Adjusting…",
     "Ajustar": "Adjust",

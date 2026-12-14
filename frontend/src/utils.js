@@ -91,6 +91,8 @@ export const AREA_OPTIONS = [
     { value: 'operacoes', label: 'Operações / Logística', icone: 'ti-truck', desc: 'Logística, produção, qualidade, estoque' },
     { value: 'juridico', label: 'Jurídico', icone: 'ti-scale', desc: 'Advocacia, assistente jurídico, estágio em direito' },
     { value: 'engenharia', label: 'Engenharia / Indústria / Manutenção', icone: 'ti-tool', desc: 'Engenharia, obras, manutenção, técnicos, offshore' },
+    // Atravessa as outras: AREA_LIDERANCA (backend/config/areas.js), lida pelo título.
+    { value: 'lideranca', label: 'Liderança / Gestão', icone: 'ti-crown', desc: 'Gerência, diretoria, C-level, supervisão e coordenação, de TI ou não' },
 ];
 
 export const LEVEL_OPTIONS = [
@@ -98,9 +100,8 @@ export const LEVEL_OPTIONS = [
     { value: 'junior', label: 'Júnior' },
     { value: 'pleno', label: 'Pleno' },
     { value: 'senior', label: 'Sênior' },
-    // "tech lead" e "gerencia" sao NIVEL, nao area: vaga nenhuma e classificada
-    // como area "gerencia", entao oferecer isso na pergunta de area daria feed
-    // vazio para quem escolhesse.
+    // "tech lead" e "gerencia" tambem sao NIVEL. Para ver so vagas de lideranca,
+    // de qualquer area, existe a area 'lideranca' (lida pelo titulo).
     { value: 'lead', label: 'Tech Lead' },
     { value: 'manager', label: 'Gerência / Head' },
 ];

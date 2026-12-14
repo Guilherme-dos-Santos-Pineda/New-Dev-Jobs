@@ -330,6 +330,9 @@ export default function Profile() {
                                 <span><b>{cota}</b> {perfis.extra.nome}</span>
                             </div>
                             <div className="hint">{t('Se um perfil não tiver vaga para a parte dele, o outro usa o que sobrar. Uma vaga nunca sai pelos dois.')}</div>
+                            {perfis.extra.cota === 0 && (
+                                <div className="notice info" style={{ marginTop: 8 }}><i className="ti ti-player-pause" /><span>{t('Este perfil está fora do envio automático: as vagas dele aparecem para você enviar quando quiser. Para ligar, escolha a divisão acima e salve.')}</span></div>
+                            )}
                             {cota !== perfis.extra.cota && (
                                 <button type="button" className="btn primary sm" style={{ marginTop: 8 }} onClick={salvarCota}>{t('Salvar divisão')}</button>
                             )}

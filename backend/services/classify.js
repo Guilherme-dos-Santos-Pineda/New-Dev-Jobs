@@ -356,6 +356,33 @@ export function regioesDaVaga(job) {
     return DOMINIO_DA_REGIAO[fim] ? [DOMINIO_DA_REGIAO[fim]] : [];
 }
 
+// ===== Vaga que exige estar nos EUA ou no Canadá (14/12/2026) =====
+// O robô dos EUA (teste do dono) traz muita vaga presencial ou que pede
+// cidadania, green card ou visto. Mandar currículo daqui para ela gasta cota e
+// queima o Gmail de quem envia. Só recebe quem marcou no perfil que pode
+// trabalhar lá (PodeTrabalharEUA). Vaga remota passa só se disser que aceita
+// gente de fora: "Remote" sozinho nos EUA quase sempre quer dizer "morando lá".
+const LOCAL_EUA_NO_TEXTO = /(?:\b[A-Z][a-z]+(?: [A-Z][a-z]+)?,\s?(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b|\bUnited States\b|\bUSA\b|\bU\.S\.A?\b)/;
+const ACEITA_DE_FORA = /\b(?:anywhere|worldwide|world-wide|globally|any country|any location|latam|latin america|south america|brazil|brasil|international candidates|outside (?:of )?the (?:us|u\.s\.|united states))\b/i;
+
+/** A vaga é dos EUA ou do Canadá? Lê o local e, sem ele, o texto. Vaga do Brasil nunca. */
+export function vagaDaAmericaDoNorte(job) {
+    if (!job || job.IsBR === true) return false;
+    const regioes = regioesDaVaga(job);
+    if (regioes.length) return regioes.includes("america-norte");
+    return LOCAL_EUA_NO_TEXTO.test(legivel(`${job.JobTitle || ""} ${job.Description || ""}`));
+}
+
+/** Só serve para quem mora ou pode trabalhar nos EUA/Canadá. */
+export function exigeEstarNosEUA(job) {
+    if (!vagaDaAmericaDoNorte(job)) return false;
+    // detectModality devolve uma lista: sem "remoto" nela, é presencial ou híbrida.
+    const mod = detectModality(job) || [];
+    if (!mod.includes("remoto") && (mod.includes("presencial") || mod.includes("hibrido"))) return true;
+    const texto = legivel(`${job.JobTitle || ""} ${job.Location || ""} ${job.Description || ""}`);
+    return !ACEITA_DE_FORA.test(texto);
+}
+
 const INGLES = /\b(?:the|and|with|for|you|your|we|our|experience|looking|hiring|role|team|skills|years|developer|engineer|remote|must|will|have|apply)\b/gi;
 
 /**

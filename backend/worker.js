@@ -185,6 +185,10 @@ async function runDueSchedules(boss) {
         return 0;
     }
 
+    // Robô de teste com prazo (Params.ate): passou da data, desliga sozinho.
+    await sql`update "ScraperSchedules" set "Active" = false, "UpdatedAt" = now()
+        where "Active" = true and "Params"->>'ate' is not null and ("Params"->>'ate')::timestamptz < now()`;
+
     const due = await sql`
         update "ScraperSchedules"
         set "LastRunAt" = now(),

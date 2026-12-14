@@ -186,6 +186,7 @@ const EN = {
     'Ou só algumas cidades: digite e aperte Enter': 'Or just some cities: type and press Enter',
     'Vagas exclusivas para PCD': 'Jobs exclusive to people with disabilities',
     'Mostrar vagas exclusivas para pessoas com deficiência': 'Show jobs exclusive to people with disabilities',
+    'Moro ou posso trabalhar nos EUA ou no Canadá (mostra vagas presenciais e as que pedem visto ou cidadania)': 'I live in or can work in the US or Canada (shows on-site jobs and those that require a visa or citizenship)',
     'Local não informado': 'Location not stated',
     'Pronto. Seu currículo vai sair para {n} vagas, uma a cada 1 ou 2 minutos.': 'Done. Your résumé will go out to {n} jobs, one every 1 or 2 minutes.',
     'Envio parado. O que já saiu continua enviado.': 'Sending stopped. What already went out stays sent.',

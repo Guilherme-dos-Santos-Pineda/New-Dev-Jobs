@@ -1,7 +1,7 @@
 import sql from '../lib/sql.js';
 import { vagasComEmailBloqueado } from './emailVoltou.js';
 import { computeMatch } from './matching.js';
-import { detectArea, detectLevel, detectModality, jobIsBR, areaDaVaga, nivelDaVaga, areaForaDeTI, contratoDaVaga, vagaEmEspanhol, regioesDaVaga } from './classify.js';
+import { detectArea, detectLevel, detectModality, jobIsBR, areaDaVaga, nivelDaVaga, areaForaDeTI, contratoDaVaga, vagaEmEspanhol, regioesDaVaga, exigeEstarNosEUA } from './classify.js';
 import { idsComDislike } from './jobFeedback.js';
 import { vagasDoFeed } from './feedCache.js';
 import { emailDeContatoValido, LIKE_EMAIL } from './emailContato.js';
@@ -86,6 +86,8 @@ export function passesFilters(job, profile, { semEmail = false } = {}) {
     // Só quem marcou no perfil vê. Vem antes do `if (!profile)` porque quem ainda
     // não tem perfil também não marcou.
     if (!profile?.ShowPcd && vagaExclusivaPcd(job)) return false;
+    // Presencial, híbrida ou que pede cidadania/visto nos EUA ou Canadá: só para quem pode trabalhar lá.
+    if (!profile?.PodeTrabalharEUA && exigeEstarNosEUA(job)) return false;
 
     if (!profile) return true;
 

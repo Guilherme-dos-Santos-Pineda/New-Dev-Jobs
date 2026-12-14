@@ -23,7 +23,7 @@ const EMPTY = {
     skills: [], seniorities: [], modalities: [], areas: [], salaryMin: '', salaryMax: '', headline: '',
     phone: '', whatsapp: '', linkedin: '', github: '', portfolio: '',
     requiredKeywords: [], blockedWords: [], blockedDomains: [], strictLevel: false, postingDays: '', region: 'br', contracts: [], regions: [],
-    states: [], cities: [], showPcd: false, strictModality: false,
+    states: [], cities: [], showPcd: false, podeTrabalharEUA: false, strictModality: false,
 };
 
 export default function Profile() {
@@ -83,7 +83,7 @@ export default function Profile() {
             requiredKeywords: p.requiredKeywords || [], blockedWords: p.blockedWords || [],
             blockedDomains: p.blockedDomains || [],
             strictLevel: !!p.strictLevel, postingDays: p.postingDays ?? '', region: p.region || 'br',
-            states: p.states || [], cities: p.cities || [], showPcd: !!p.showPcd, strictModality: !!p.strictModality,
+            states: p.states || [], cities: p.cities || [], showPcd: !!p.showPcd, podeTrabalharEUA: !!p.podeTrabalharEUA, strictModality: !!p.strictModality,
             contracts: p.contracts || [], contratoLigado: !!p.contratoLigado,
             regions: p.regions || [], regiaoLigada: !!p.regiaoLigada,
         };
@@ -610,6 +610,12 @@ export default function Profile() {
                                 </select>
                                 <div className="hint">Só receberá vagas da região escolhida. (Por enquanto o foco é Brasil.)</div>
                             </div>
+                            {form.region !== 'br' && (
+                                <label className="row" style={{ alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 400, marginTop: -6, marginBottom: 12 }}>
+                                    <input type="checkbox" checked={form.podeTrabalharEUA} onChange={(e) => set('podeTrabalharEUA', e.target.checked)} />
+                                    {t('Moro ou posso trabalhar nos EUA ou no Canadá (mostra vagas presenciais e as que pedem visto ou cidadania)')}
+                                </label>
+                            )}
                             {form.region !== 'br' && form.regiaoLigada && (
                                 <div className="field">
                                     <label>{t('Regiões')} <span className="muted" style={{ fontWeight: 400, fontSize: 11 }}>({t('opcional')})</span></label>

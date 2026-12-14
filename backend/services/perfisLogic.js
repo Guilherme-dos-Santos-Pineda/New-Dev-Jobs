@@ -12,7 +12,7 @@
 /** O que cada perfil tem de seu. Todo o resto vem do perfil principal. */
 export const CAMPOS_PROPRIOS = [
     'Skills', 'Levels', 'Modalities', 'Areas', 'StrictLevel', 'StrictModality', 'PostingDays',
-    'Region', 'Regions', 'States', 'Cities', 'Contracts', 'RequiredKeywords', 'ShowPcd',
+    'Region', 'Regions', 'States', 'Cities', 'Contracts', 'RequiredKeywords', 'ShowPcd', 'PodeTrabalharEUA',
     'Headline', 'CvPath', 'CvName',
 ];
 

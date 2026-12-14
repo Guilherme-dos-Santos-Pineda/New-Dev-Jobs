@@ -131,7 +131,7 @@ export default function VersoesCurriculo() {
                                     </div>
                                     <div className="cv-comparar-folha">
                                         {editando === v.id ? (
-                                            <EditorCurriculo key={v.id} cv={v.curriculo} onSalvar={salvarEdicao(g)} onCancelar={() => setEditando(null)}
+                                            <EditorCurriculo key={v.id} cv={v.curriculo} lang={g.lang} onSalvar={salvarEdicao(g)} onCancelar={() => setEditando(null)}
                                                 aviso={v.status === 'aprovada'
                                                     ? t('Esta versão já vai nos envios: o que você salvar passa a ir no lugar dela. Nas listas, um item por linha.')
                                                     : undefined} />
@@ -148,7 +148,7 @@ export default function VersoesCurriculo() {
                                             <button className="btn sm" disabled={!!ocupado} onClick={() => setEditando(v.id)}><i className="ti ti-pencil" /> {t('Editar')}</button>
                                             <button className="btn ghost sm" disabled={!!ocupado} onClick={() => apagar(g)}>{t('Excluir')}</button>
                                         </div>
-                                        <FolhaDoCurriculo cv={v.curriculo} />
+                                        <FolhaDoCurriculo cv={v.curriculo} lang={g.lang} />
                                         </>)}
                                     </div>
                                 </div>

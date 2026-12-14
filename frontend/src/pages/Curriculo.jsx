@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useT } from '../lib/i18n.jsx';
 import { AvisoIA } from '../components/PlanoIA.jsx';
 import EditorCurriculo from '../components/EditorCurriculo.jsx';
+import { rotulosCv } from '../lib/rotulosCv.js';
 
 // Currículo com IA: uma seção própria no menu (11/11/2026, o dono achou confuso
 // a análise e as versões misturadas). Duas abas, cada uma dizendo em uma frase o
@@ -50,29 +51,31 @@ function ComLembretes({ texto }) {
     return partes.map((p, i) => (/^\[[^\]]+\]$/.test(p) ? <mark key={i} className="cv-lembrete">{p}</mark> : p));
 }
 
-function textoDoCurriculo(cv) {
+function textoDoCurriculo(cv, lang) {
+    const R = rotulosCv(lang);
+    const T = (x) => x.toUpperCase();
     const linhas = [cv.nome, cv.titulo, cv.contato, '', cv.resumoProfissional, ''];
-    if (cv.habilidades?.length) linhas.push('HABILIDADES', ...cv.habilidades.map((h) => `${h.categoria}: ${h.itens}`), '');
+    if (cv.habilidades?.length) linhas.push(T(R.habilidades), ...cv.habilidades.map((h) => `${h.categoria}: ${h.itens}`), '');
     if (cv.experiencias?.length) {
-        linhas.push('EXPERIÊNCIA');
+        linhas.push(T(R.experiencia));
         for (const e of cv.experiencias) {
             linhas.push([e.cargo, e.empresa, e.periodo].filter(Boolean).join(' | '), ...e.atividades.map((a) => `- ${a}`));
-            if (e.tecnologias) linhas.push(`Tecnologias: ${e.tecnologias}`);
+            if (e.tecnologias) linhas.push(`${R.tecnologias}: ${e.tecnologias}`);
             linhas.push('');
         }
     }
     if (cv.projetos?.length) {
-        linhas.push('PROJETOS');
-        for (const p of cv.projetos) linhas.push(p.nome, ...p.descricao.map((d) => `- ${d}`), p.stack ? `Stack: ${p.stack}` : '', '');
+        linhas.push(T(R.projetos));
+        for (const p of cv.projetos) linhas.push(p.nome, ...p.descricao.map((d) => `- ${d}`), p.stack ? `${R.stack}: ${p.stack}` : '', '');
     }
-    if (cv.formacao?.length) linhas.push('FORMAÇÃO', ...cv.formacao.map((f) => [f.curso, f.instituicao, f.periodo].filter(Boolean).join(' | ')), '');
-    if (cv.certificacoes?.length) linhas.push('CERTIFICAÇÕES', ...cv.certificacoes, '');
-    if (cv.idiomas?.length) linhas.push('IDIOMAS', ...cv.idiomas.map((i) => [i.idioma, i.nivel].filter(Boolean).join(': ')));
+    if (cv.formacao?.length) linhas.push(T(R.formacao), ...cv.formacao.map((f) => [f.curso, f.instituicao, f.periodo].filter(Boolean).join(' | ')), '');
+    if (cv.certificacoes?.length) linhas.push(T(R.certificacoes), ...cv.certificacoes, '');
+    if (cv.idiomas?.length) linhas.push(T(R.idiomas), ...cv.idiomas.map((i) => [i.idioma, i.nivel].filter(Boolean).join(': ')));
     return linhas.filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').trim();
 }
 
-export function FolhaDoCurriculo({ cv }) {
-    const { t } = useT();
+export function FolhaDoCurriculo({ cv, lang }) {
+    const R = rotulosCv(lang);
     return (
         <div className="cv-folha">
             <div className="cv-cabeca">
@@ -81,51 +84,51 @@ export function FolhaDoCurriculo({ cv }) {
                 {cv.contato && <div className="cv-contato">{cv.contato}</div>}
             </div>
             {cv.resumoProfissional && (
-                <section><h3>{t('Resumo profissional')}</h3><p><ComLembretes texto={cv.resumoProfissional} /></p></section>
+                <section><h3>{R.resumo}</h3><p><ComLembretes texto={cv.resumoProfissional} /></p></section>
             )}
             {cv.habilidades?.length > 0 && (
                 <section>
-                    <h3>{t('Habilidades')}</h3>
+                    <h3>{R.habilidades}</h3>
                     {cv.habilidades.map((h, i) => <p key={i}><strong>{h.categoria}:</strong> {h.itens}</p>)}
                 </section>
             )}
             {cv.experiencias?.length > 0 && (
                 <section>
-                    <h3>{t('Experiência')}</h3>
+                    <h3>{R.experiencia}</h3>
                     {cv.experiencias.map((e, i) => (
                         <div key={i} className="cv-item">
                             <div className="cv-item-topo"><strong>{e.cargo}</strong>{e.empresa ? ` · ${e.empresa}` : ''}<span>{e.periodo}</span></div>
                             <ul>{e.atividades.map((a, j) => <li key={j}><ComLembretes texto={a} /></li>)}</ul>
-                            {e.tecnologias && <p className="cv-tec">{t('Tecnologias')}: {e.tecnologias}</p>}
+                            {e.tecnologias && <p className="cv-tec">{R.tecnologias}: {e.tecnologias}</p>}
                         </div>
                     ))}
                 </section>
             )}
             {cv.projetos?.length > 0 && (
                 <section>
-                    <h3>{t('Projetos')}</h3>
+                    <h3>{R.projetos}</h3>
                     {cv.projetos.map((p, i) => (
                         <div key={i} className="cv-item">
                             <div className="cv-item-topo"><strong>{p.nome}</strong></div>
                             <ul>{p.descricao.map((d, j) => <li key={j}><ComLembretes texto={d} /></li>)}</ul>
-                            {p.stack && <p className="cv-tec">Stack: {p.stack}</p>}
+                            {p.stack && <p className="cv-tec">{R.stack}: {p.stack}</p>}
                         </div>
                     ))}
                 </section>
             )}
             {cv.formacao?.length > 0 && (
                 <section>
-                    <h3>{t('Formação')}</h3>
+                    <h3>{R.formacao}</h3>
                     {cv.formacao.map((f, i) => (
                         <div key={i} className="cv-item-topo"><strong>{f.curso}</strong>{f.instituicao ? ` · ${f.instituicao}` : ''}<span>{f.periodo}</span></div>
                     ))}
                 </section>
             )}
             {cv.certificacoes?.length > 0 && (
-                <section><h3>{t('Certificações')}</h3><ul>{cv.certificacoes.map((c, i) => <li key={i}>{c}</li>)}</ul></section>
+                <section><h3>{R.certificacoes}</h3><ul>{cv.certificacoes.map((c, i) => <li key={i}>{c}</li>)}</ul></section>
             )}
             {cv.idiomas?.length > 0 && (
-                <section><h3>{t('Idiomas')}</h3><p>{cv.idiomas.map((x) => [x.idioma, x.nivel].filter(Boolean).join(': ')).join(' · ')}</p></section>
+                <section><h3>{R.idiomas}</h3><p>{cv.idiomas.map((x) => [x.idioma, x.nivel].filter(Boolean).join(': ')).join(' · ')}</p></section>
             )}
         </div>
     );

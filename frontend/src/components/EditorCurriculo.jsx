@@ -1,3 +1,4 @@
+import { rotulosCv } from '../lib/rotulosCv.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../lib/i18n.jsx';
 
@@ -37,7 +38,8 @@ function Adicionar({ onClick, children }) {
     return <button type="button" className="btn ghost sm cv-ed-add" onClick={onClick}><i className="ti ti-plus" /> {children}</button>;
 }
 
-export default function EditorCurriculo({ cv: inicial, onSalvar, onCancelar, aviso }) {
+export default function EditorCurriculo({ cv: inicial, lang, onSalvar, onCancelar, aviso }) {
+    const R = rotulosCv(lang);
     const { t } = useT();
     const [cv, setCv] = useState(() => JSON.parse(JSON.stringify(inicial || {})));
     const [salvando, setSalvando] = useState(false);
@@ -77,12 +79,12 @@ export default function EditorCurriculo({ cv: inicial, onSalvar, onCancelar, avi
                 </div>
 
                 <section>
-                    <h3>{t('Resumo profissional')}</h3>
+                    <h3>{R.resumo}</h3>
                     <Caixa valor={cv.resumoProfissional} onChange={campo('resumoProfissional')} linhas={3} placeholder={t('Quem você é e o que faz bem, em 3 ou 4 frases.')} />
                 </section>
 
                 <section>
-                    <h3>{t('Habilidades')}</h3>
+                    <h3>{R.habilidades}</h3>
                     {(cv.habilidades || []).map((h, i) => (
                         <div key={i} className="cv-ed-linha">
                             <Caixa className="cv-ed-rotulo" valor={h.categoria} onChange={item('habilidades', i, 'categoria')} placeholder={t('Categoria')} />
@@ -94,7 +96,7 @@ export default function EditorCurriculo({ cv: inicial, onSalvar, onCancelar, avi
                 </section>
 
                 <section>
-                    <h3>{t('Experiência')}</h3>
+                    <h3>{R.experiencia}</h3>
                     {(cv.experiencias || []).map((e, i) => (
                         <div key={i} className="cv-item cv-ed-bloco">
                             <div className="cv-ed-linha">
@@ -104,14 +106,14 @@ export default function EditorCurriculo({ cv: inicial, onSalvar, onCancelar, avi
                                 <Remover onClick={tirar('experiencias', i)} />
                             </div>
                             <Caixa valor={linhas(e.atividades)} onChange={(v) => item('experiencias', i, 'atividades')(deLinhas(v))} linhas={3} placeholder={t('O que você fez, uma atividade por linha')} />
-                            <Caixa className="cv-tec" valor={e.tecnologias} onChange={item('experiencias', i, 'tecnologias')} placeholder={t('Tecnologias')} />
+                            <Caixa className="cv-tec" valor={e.tecnologias} onChange={item('experiencias', i, 'tecnologias')} placeholder={R.tecnologias} />
                         </div>
                     ))}
                     <Adicionar onClick={por('experiencias', { cargo: '', empresa: '', periodo: '', atividades: [], tecnologias: '' })}>{t('Experiência')}</Adicionar>
                 </section>
 
                 <section>
-                    <h3>{t('Projetos')}</h3>
+                    <h3>{R.projetos}</h3>
                     {(cv.projetos || []).map((p, i) => (
                         <div key={i} className="cv-item cv-ed-bloco">
                             <div className="cv-ed-linha">
@@ -126,7 +128,7 @@ export default function EditorCurriculo({ cv: inicial, onSalvar, onCancelar, avi
                 </section>
 
                 <section>
-                    <h3>{t('Formação')}</h3>
+                    <h3>{R.formacao}</h3>
                     {(cv.formacao || []).map((f, i) => (
                         <div key={i} className="cv-ed-linha">
                             <Caixa className="cv-ed-forte" valor={f.curso} onChange={item('formacao', i, 'curso')} placeholder={t('Curso')} />
@@ -139,12 +141,12 @@ export default function EditorCurriculo({ cv: inicial, onSalvar, onCancelar, avi
                 </section>
 
                 <section>
-                    <h3>{t('Certificações')}</h3>
+                    <h3>{R.certificacoes}</h3>
                     <Caixa valor={linhas(cv.certificacoes)} onChange={(v) => setCv((c) => ({ ...c, certificacoes: deLinhas(v) }))} linhas={2} placeholder={t('Uma certificação por linha')} />
                 </section>
 
                 <section>
-                    <h3>{t('Idiomas')}</h3>
+                    <h3>{R.idiomas}</h3>
                     {(cv.idiomas || []).map((x, i) => (
                         <div key={i} className="cv-ed-linha">
                             <Caixa className="cv-ed-forte" valor={x.idioma} onChange={item('idiomas', i, 'idioma')} placeholder={t('Idioma')} />

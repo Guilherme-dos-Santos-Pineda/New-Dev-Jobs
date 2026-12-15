@@ -44,6 +44,34 @@
         "set RUN_WORKER=false&& node backend/server.js"
       ],
       "port": 3001
+    },
+    {
+      "name": "igreja-flutter",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "..\\flutter\\primeiro_projeto\\.claude\\run-web.bat"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "igreja-supabase-local",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "..\\flutter\\primeiro_projeto\\.claude\\run-supabase-local.bat"
+      ],
+      "port": 54321,
+      "autoPort": false
+    },
+    {
+      "name": "igreja-flutter-local",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "..\\flutter\\primeiro_projeto\\.claude\\run-web-local.bat"
+      ],
+      "port": 8090
     }
   ]
 }

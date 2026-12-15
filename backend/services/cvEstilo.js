@@ -138,8 +138,19 @@ const EXEMPLO = {
     certificacoes: [], idiomas: [{ idioma: 'Inglês', nivel: 'intermediário' }],
 };
 
-/** O currículo da IA mais recente da pessoa: versão aprovada, depois a reescrita da análise. */
+// A prévia é refeita a cada ajuste na tela: o currículo de base fica guardado 1 minuto.
+const basePrevia = new Map();
 async function curriculoParaPrevia(userId) {
+    const g = basePrevia.get(userId);
+    if (g && Date.now() - g.em < 60_000) return g.valor;
+    const valor = await buscarCurriculoParaPrevia(userId);
+    if (basePrevia.size > 500) basePrevia.clear();
+    basePrevia.set(userId, { em: Date.now(), valor });
+    return valor;
+}
+
+/** O currículo da IA mais recente da pessoa: versão aprovada, depois a reescrita da análise. */
+async function buscarCurriculoParaPrevia(userId) {
     try {
         const [v] = await sql`select "Curriculo", "Lang" from "CvVersoes" where "UserId" = ${userId} and "Curriculo" is not null order by ("Status" = 'aprovada') desc, "Id" desc limit 1`;
         if (v?.Curriculo?.nome) return { cv: v.Curriculo, lang: v.Lang || 'pt', exemplo: false };

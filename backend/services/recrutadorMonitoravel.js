@@ -1,4 +1,5 @@
 import sql from '../lib/sql.js';
+import { montarLote, vagasDoRodizio, DIAS_RODIZIO } from './filaMonitoramentoLogic.js';
 
 // =========================
 // Quem é recrutador monitorável (definição única)
@@ -80,8 +81,10 @@ export async function contarMonitoraveis() {
 export const DIAS_ENTRE_VISITAS = 6;
 
 /**
- * O próximo lote a visitar: os mais PRODUTIVOS primeiro, entre os que não
- * foram visitados nos últimos DIAS_ENTRE_VISITAS.
+ * O próximo lote a visitar: 7 de cada 10 são os mais PRODUTIVOS, entre os que
+ * não foram visitados nos últimos DIAS_ENTRE_VISITAS; os outros 3 são o
+ * RODÍZIO, quem está há mais tempo sem visita (ver filaMonitoramentoLogic.js).
+ * Sem o rodízio, 1.060 recrutadores sem vaga de TI nunca eram visitados.
  *
  * Por que produtividade e não "o mais obsoleto": o crédito da Apify paga
  * ~240 posts por dia, e um recrutador ativo publica ~20 por semana. Isso cobre
@@ -100,7 +103,9 @@ export const DIAS_ENTRE_VISITAS = 6;
  * @param {number|null} limite  teto de recrutadores por run
  */
 export async function proximosMonitoraveis(limite) {
-    const rows = await sql`
+    // Duas consultas, uma depois da outra (regra do pool). A do rodízio pede o
+    // lote inteiro: se faltar produtivo, ela completa (montarLote).
+    const produtivos = (await sql`
         with prod as (
             select j."RecruiterId" as id,
                    count(*) filter (where j."CreatedAt" > now() - interval '90 days')::int as recentes,
@@ -120,6 +125,23 @@ export async function proximosMonitoraveis(limite) {
                or r."LastCheckedAt" < now() - make_interval(days => ${DIAS_ENTRE_VISITAS}))
         order by coalesce(p.recentes, 0) desc, coalesce(p.total, 0) desc,
                  r."LastCheckedAt" asc nulls first, r."Id" asc
-        ${limite && limite > 0 ? sql`limit ${limite}` : sql``}`;
-    return rows.map((r) => r.LinkedinUrl);
+        ${limite && limite > 0 ? sql`limit ${limite}` : sql``}`).map((r) => r.LinkedinUrl);
+    if (limite > 0 && vagasDoRodizio(limite) === 0) return produtivos;
+
+    // Rodízio: quem está há mais tempo sem visita. Vaga recente de qualquer
+    // área (marketing, vendas, administrativo) passa na frente de quem não
+    // gera nada há 90 dias.
+    const rodizio = (await sql`
+        select r."LinkedinUrl" from "Recruiters" r
+        where ${condicaoMonitoravel()}
+          and (r."LastCheckedAt" is null
+               or r."LastCheckedAt" < now() - make_interval(days => ${DIAS_RODIZIO}))
+        order by exists (
+                   select 1 from "Jobs" j
+                   where j."RecruiterId" = r."Id" and j."Email" like '%@%.%'
+                     and j."IsBR" is true and j."CreatedAt" > now() - interval '90 days'
+                 ) desc,
+                 r."LastCheckedAt" asc nulls first, r."Id" asc
+        ${limite && limite > 0 ? sql`limit ${limite}` : sql``}`).map((r) => r.LinkedinUrl);
+    return montarLote(produtivos, rodizio, limite);
 }

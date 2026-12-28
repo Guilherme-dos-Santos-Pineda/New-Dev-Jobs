@@ -2,6 +2,13 @@
 
 Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 
+## 2026-12-28 — MCP para convidados
+
+- **Conectar minha IA** (menu do nome, só para convidados): a pessoa cria e cancela a própria chave.
+- **Admin › Teste do MCP**: convidar pelo email, até 10 pessoas, com o uso de cada uma.
+- **Chave restrita**: só funciona no MCP. Antes valia em qualquer rota da conta.
+- Limite de chamadas por conta. Termos, Política e a página para devs atualizados.
+
 ## 2026-12-28 — Emails que voltam
 
 - **Mais avisos de "O email voltou"**: o teto era 5 por dia para todos e agora acompanha o plano (grátis 8, Automático 20, Automático + IA 40, em 24 horas).

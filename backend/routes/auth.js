@@ -9,6 +9,7 @@ import { planOf } from '../config/plans.js';
 import { compraLiberada } from '../config/planosPagos.js';
 import { promocaoAtiva } from '../config/promocao.js';
 import { proximoEnvio } from '../services/autoEnvio.js';
+import { estaNoTeste } from '../services/apiChave.js';
 import { assertCanSend } from '../services/sender.js';
 
 const router = Router();
@@ -40,6 +41,7 @@ export async function publicUser(user) {
         promocao: compraLiberada(user.Email) ? promocaoAtiva() : null,
         usage: { usedToday: usage.usedToday, remainingToday: usage.remainingToday, dailyLimit: usage.dailyLimit, bonusAte: usage.bonusAte },
         isAdmin: config.isAdminEmail(user.Email) || user.Role === 'admin',
+        mcp: await estaNoTeste(user), // teste do MCP: mostra "Conectar minha IA"
         hasProfile: !!profile,
         hasCv: !!profile?.CvPath,
         createdAt: user.CreatedAt,

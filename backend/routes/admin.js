@@ -7,6 +7,7 @@ import { painelIndicacoesAdmin } from '../services/indicacao.js';
 import { painelPagantes, mensagemComDica, marcarFalei } from '../services/contatoPagantes.js';
 import { criarVagaParceiro, listarVagasParceiros, encerrarVagaParceiro } from '../services/vagasParceiros.js';
 import { painelSeguranca } from '../services/seguranca.js';
+import { painelMcp, convidar, tirarConvidado } from '../services/apiChave.js';
 import { validate } from '../middleware/validate.js';
 import { getBoss, SCRAPER_DISCOVERY, SCRAPER_MONITORING } from '../lib/boss.js';
 import { reprocessPost, materializeJobFromPost } from '../services/scraper.js';
@@ -457,6 +458,21 @@ router.post('/pagantes/:id/falei', requireAdmin, async (req, res) => {
 
 // Vagas de parceiros (services/vagasParceiros.js): a recrutadora manda a vaga com
 // link de candidatura, e ela aparece em Vagas por link para quem tem o perfil.
+// Teste do MCP (services/apiChave.js): quem entra, quem criou chave e quanto usou.
+router.get('/mcp', requireAdmin, async (_req, res) => {
+    try { res.json(await painelMcp()); } catch (e) { console.error('admin mcp:', e.message); res.status(500).json({ error: 'Não deu para carregar o teste do MCP agora.' }); }
+});
+router.post('/mcp', requireAdmin, async (req, res) => {
+    try {
+        const r = await convidar(req.body?.email, req.user.Email);
+        if (r.erro) return res.status(400).json({ error: r.erro });
+        return res.json(await painelMcp());
+    } catch (e) { console.error('admin mcp convidar:', e.message); return res.status(500).json({ error: 'Não deu para convidar agora.' }); }
+});
+router.delete('/mcp/:id', requireAdmin, async (req, res) => {
+    try { await tirarConvidado(req.params.id, req.user.Email); res.json(await painelMcp()); } catch (e) { console.error('admin mcp tirar:', e.message); res.status(500).json({ error: 'Não deu para tirar agora.' }); }
+});
+
 // Segurança contra raspagem (services/seguranca.js): alertas de quem bateu num teto
 // e quem mais revelou email de recrutador pelo "enviar você mesmo".
 router.get('/seguranca', requireAdmin, async (_req, res) => {

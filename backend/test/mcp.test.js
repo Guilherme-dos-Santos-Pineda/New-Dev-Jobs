@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gerarChave, ehChaveDaApi, hashDaChave, donoDaChave } from '../services/apiChaveLogic.js';
+import {
+    gerarChave, ehChaveDaApi, hashDaChave, donoDaChave, rotaAceitaChave, podeUsarMcp, semChavesDe, chaveDe, criarContador,
+} from '../services/apiChaveLogic.js';
 import { responderMcp, semEmail, resumoDasVagas, FERRAMENTAS, VERSOES } from '../services/mcpLogic.js';
 
 test('chave: formato, hash e dono', () => {
@@ -53,4 +55,45 @@ test('protocolo: initialize, notificação, tools/list e tools/call', async () =
 test('enviar_curriculo exige confirmar', () => {
     const f = FERRAMENTAS.find((x) => x.name === 'enviar_curriculo');
     assert.deepEqual(f.inputSchema.required, ['vaga_id', 'confirmar']);
+});
+
+// ---------- Teste com convidados (28/12/2026) ----------
+
+test('chave de fora só abre o MCP: nenhuma outra rota da conta', () => {
+    assert.equal(rotaAceitaChave('POST', '/api/mcp'), true);
+    const fora = [
+        ['GET', '/api/auth/me'], ['PUT', '/api/profile'], ['DELETE', '/api/profile'], ['GET', '/api/jobs/matches'],
+        ['POST', '/api/applications'], ['POST', '/api/jobs/5/compose'], ['GET', '/api/admin/users'],
+        ['GET', '/api/mcp/chave'], ['POST', '/api/mcp/chave'], ['DELETE', '/api/mcp/chave'], ['POST', '/api/billing/checkout'],
+    ];
+    for (const [m, c] of fora) assert.equal(rotaAceitaChave(m, c), false, `${m} ${c}`);
+});
+
+test('por dentro do MCP, só as rotas que as ferramentas usam', () => {
+    for (const [m, c] of [['GET', '/api/jobs/matches'], ['GET', '/api/jobs/links'], ['GET', '/api/jobs/12'], ['POST', '/api/jobs/colar'],
+        ['GET', '/api/applications'], ['POST', '/api/applications'], ['POST', '/api/applications/preview']]) assert.equal(rotaAceitaChave(m, c, true), true, `${m} ${c}`);
+    // O compose revela o email do recrutador antes do envio: a chave nunca chega nele.
+    for (const [m, c] of [['POST', '/api/jobs/12/compose'], ['DELETE', '/api/profile'], ['POST', '/api/mcp/chave'], ['GET', '/api/admin/users'],
+        ['POST', '/api/applications/3/bloquear']]) assert.equal(rotaAceitaChave(m, c, true), false, `${m} ${c}`);
+    assert.equal(rotaAceitaChave('GET', '/api/jobs/matches', 'sim'), false, 'só o true conta');
+});
+
+test('quem entra: admin ou convidado; uma chave por pessoa', () => {
+    assert.equal(podeUsarMcp('u1', {}, true), true);
+    assert.equal(podeUsarMcp('u1', { u1: {} }), true);
+    for (const c of [{}, null, undefined, { u2: {} }]) assert.equal(podeUsarMcp('u1', c), false);
+    assert.equal(podeUsarMcp('constructor', {}), false);
+    const chaves = { a: { userId: 'u1', criadaEm: 'x' }, b: { userId: 'u2' } };
+    assert.deepEqual(semChavesDe(chaves, 'u1'), { b: { userId: 'u2' } });
+    assert.deepEqual(chaveDe(chaves, 'u1'), { criadaEm: 'x' });
+    assert.equal(chaveDe(chaves, 'u9'), null);
+});
+
+test('teto por conta: janela, dia e uma conta não gasta o da outra', () => {
+    const cabe = criarContador({ janelaMs: 1000, naJanela: 2, noDia: 3 });
+    assert.deepEqual([cabe('a', 0), cabe('a', 1), cabe('a', 2)], [true, true, false]);
+    assert.equal(cabe('b', 2), true);
+    assert.equal(cabe('a', 5000), true, 'janela nova');
+    assert.equal(cabe('a', 9000), false, 'teto do dia');
+    assert.equal(cabe('a', 86_400_000 + 10_000), true, 'dia seguinte');
 });

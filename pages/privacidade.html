@@ -76,7 +76,7 @@
             <h2>3. Uso dos dados do Google (Limited Use)</h2>
             <p>O uso e a transferência de informações recebidas das APIs do Google obedecem à <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de <strong>Uso Limitado</strong>. Em concreto:</p>
             <ul>
-                <li>usamos o acesso <strong>exclusivamente</strong> para enviar os emails de candidatura que você solicita, um a um ou ligando o envio automático, que você desliga quando quiser (escopo <code>gmail.send</code>);</li>
+                <li>usamos o acesso <strong>exclusivamente</strong> para enviar os emails de candidatura que você solicita, um a um, ligando o envio automático (que você desliga quando quiser) ou por uma IA que você mesmo conectou com a sua chave (escopo <code>gmail.send</code>);</li>
                 <li><strong>não lemos, listamos, modificamos nem excluímos</strong> mensagens da sua caixa;</li>
                 <li>não usamos esses dados para publicidade e <strong>não os vendemos</strong>;</li>
                 <li>não compartilhamos com terceiros, exceto para operar o envio ou por obrigação legal.</li>
@@ -95,6 +95,7 @@
                 <li><strong>OpenAI (currículo em imagem):</strong> se o seu PDF não tiver texto (escaneado ou com as letras em imagem), o próprio arquivo é enviado à OpenAI para ser lido, só nos usos de IA descritos aqui.</li>
                 <li><strong>OpenAI (email com IA, planos pagos):</strong> em cada envio que leva o parágrafo da IA, o texto do seu currículo e o anúncio da vaga são enviados à OpenAI para escrever o parágrafo do email e, no plano Automático + IA, para adaptar o currículo à vaga. O endereço do recrutador não é enviado.</li>
                 <li><strong>OpenAI (aparência do currículo, plano Automático + IA):</strong> quando você pede um ajuste de aparência em palavras, só esse pedido e as opções de estilo atuais são enviados à OpenAI. O seu currículo não vai junto.</li>
+                <li><strong>A IA que você conectar (MCP, em teste fechado):</strong> só se você criar uma chave em "Conectar minha IA". A ferramenta que você escolher recebe, quando consulta, o texto do seu currículo, o que você procura, as suas vagas e as suas candidaturas enviadas (com o endereço para onde foram). O uso desses dados por ela segue a política da empresa dela. Guardamos só um código derivado da chave (não a chave) e a quantidade de chamadas e envios. Você cancela o acesso no app quando quiser.</li>
             </ul>
 
             <h2>5. Armazenamento e segurança</h2>

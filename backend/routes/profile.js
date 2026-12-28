@@ -4,7 +4,7 @@ import sql from '../lib/sql.js';
 import { requireAuth } from '../middleware/auth.js';
 import { ALLOWED_AREAS, ALLOWED_LEVELS, ALLOWED_MODALITIES, ALLOWED_CONTRACTS, ALLOWED_REGIONS, ALLOWED_STATES } from '../config/profileOptions.js';
 import { parseLinkedInText } from '../services/linkedinParser.js';
-import { pdfToText } from '../services/pdfText.js';
+import { pdfToText, pdfTemTexto } from '../services/pdfText.js';
 import { normalizeList, normalizeDomain, normalizeBloqueio } from '../services/normalize.js';
 import { uploadCv, removeCv } from '../lib/cvStorage.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
@@ -290,7 +290,7 @@ router.post('/cv', requireAuth, (req, res) => {
             await setCv(req.user.Id, key, req.file.originalname);
             // remove o CV anterior do Storage (best-effort; ignora caminhos legados de disco)
             if (current?.CvPath && current.CvPath !== key) await removeCv(current.CvPath);
-            res.json({ profile: publicProfile(await getProfile(req.user.Id)) });
+            res.json({ profile: publicProfile(await getProfile(req.user.Id)), semTexto: !(await pdfTemTexto(req.file.buffer)) });
         } catch (e) {
             console.error('Erro no upload do CV:', e.message);
             res.status(500).json({ error: 'Erro ao salvar o currículo' });

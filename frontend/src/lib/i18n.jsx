@@ -868,6 +868,8 @@ const EN = {
     "Contando suas vagas...": "Counting your jobs...",
     "Das suas {total} vagas de hoje, {n} dizem o salário.": "Of your {total} jobs today, {n} show the salary.",
     "Com este filtro, ficam {ficam} das suas {total} vagas.": "With this filter, {ficam} of your {total} jobs remain.",
+    "Seu PDF foi salvo, mas o texto dele não dá para ler.": "Your PDF was saved, but its text can't be read.",
+    "As letras viraram imagem. A IA não consegue usar, e o sistema de triagem do recrutador pode não ler. Abra o arquivo original (Word, Google Docs ou Canva), use \"Baixar\" ou \"Salvar como PDF\" em vez de \"Imprimir em PDF\" e anexe de novo.": "The letters became images. The AI can't use it, and the recruiter's screening system may not read it. Open the original file (Word, Google Docs or Canva), use \"Download\" or \"Save as PDF\" instead of \"Print to PDF\", and attach it again.",
     "Só vagas que dizem a modalidade": "Only jobs that state the work model",
     "Vaga que não diz se é remota, híbrida ou presencial fica de fora. Você recebe menos vagas, sem surpresa.": "Jobs that don't say remote, hybrid or on-site are left out. Fewer jobs, no surprises.",
     "Vaga que não diz a modalidade continua aparecendo (muitas não dizem).": "Jobs that don't state the work model still show up (many don't).",

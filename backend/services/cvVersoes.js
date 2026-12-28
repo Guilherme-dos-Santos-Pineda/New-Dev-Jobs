@@ -9,7 +9,7 @@ import { criarCacheLimitado } from '../lib/cacheLimitado.js';
 import { curriculoEmPdf, nomeDoAnexo } from './cvPdf.js';
 import { estiloDoUsuario } from './cvEstilo.js';
 import { chaveDoEstilo } from './cvEstiloLogic.js';
-import { MIN_TEXTO_CV, formaDoCurriculo, curriculoTemConteudo } from './analiseCvLogic.js';
+import { MIN_TEXTO_CV, AVISO_PDF_SEM_TEXTO, formaDoCurriculo, curriculoTemConteudo } from './analiseCvLogic.js';
 import { controleGlobal, ajusteDe } from './analiseCv.js';
 import { gruposDoFeed, SISTEMA_VERSAO, mensagemVersao, lerVersao, AREA_LEGIVEL, escolherVersao } from './cvVersoesLogic.js';
 
@@ -144,7 +144,7 @@ export async function gerarVersao(userId, { area, lang }, { acesso = false, admi
         const [perfil] = await sql`select "CvPath" from "Profiles" where "UserId" = ${userId}`;
         if (!perfil?.CvPath) throw new VersaoError('Anexe seu currículo em PDF no perfil primeiro.', 400);
         const textoCv = (await pdfToText(await getCvBuffer(perfil.CvPath)).catch(() => '')).trim();
-        if (textoCv.length < MIN_TEXTO_CV) throw new VersaoError('Não conseguimos ler o texto do seu PDF.', 422);
+        if (textoCv.length < MIN_TEXTO_CV) throw new VersaoError(AVISO_PDF_SEM_TEXTO, 422);
 
         const { conteudo, usage } = await chamarOpenAI(mensagemVersao(textoCv, { area, lang: idioma, exemplos: grupo.exemplos }));
         const v = lerVersao(conteudo, textoCv);

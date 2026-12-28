@@ -13,6 +13,7 @@ import EmailSettings from './Settings.jsx';
 import AutoEnvio from '../components/AutoEnvio.jsx';
 import PerfisSeletor from '../components/PerfisSeletor.jsx';
 import FiltroSalario from '../components/FiltroSalario.jsx';
+import PdfSemTexto from '../components/PdfSemTexto.jsx';
 
 const SUGGESTED = ['JavaScript', 'TypeScript', 'Node.js', 'React', 'Python', 'C#', '.NET', 'Java', 'SQL', 'AWS', 'Docker', 'Git'];
 const POSTING_OPTIONS = [
@@ -39,6 +40,7 @@ export default function Profile() {
 
     const [form, setForm] = useState(EMPTY);
     const [cvName, setCvName] = useState(null);
+    const [cvSemTexto, setCvSemTexto] = useState(false); // o PDF recém-anexado não tem texto
     // O nome mora em Users, não no perfil: salva junto, mas por outra rota.
     const [nome, setNome] = useState('');
     useEffect(() => { if (user?.name) setNome(user.name); }, [user?.name]);
@@ -129,6 +131,7 @@ export default function Profile() {
         if (String(id || '') === String(ativo || '') || trocando) return;
         if (JSON.stringify(form) !== salvoRef.current && !window.confirm(t('Você tem alterações não salvas. Trocar de perfil e descartar?'))) return;
         setTrocando(true);
+        setCvSemTexto(false);
         try {
             if (id) applyProfile((await api.getPerfil(id)).profile);
             else applyProfile(data?.profile || (await api.getProfile()).profile);
@@ -222,11 +225,13 @@ export default function Profile() {
         setUploading(true);
         try {
             if (ativo) {
-                const { profile } = await api.uploadCvPerfil(ativo, file);
+                const { profile, semTexto } = await api.uploadCvPerfil(ativo, file);
+                setCvSemTexto(!!semTexto);
                 setCvName(profile.cvName);
                 lerPerfis();
             } else {
-                const { profile } = await api.uploadCv(file);
+                const { profile, semTexto } = await api.uploadCv(file);
+                setCvSemTexto(!!semTexto);
                 setCvName(profile.cvName);
                 mutateCache('profile', { profile });
                 await refreshUser();
@@ -469,6 +474,7 @@ export default function Profile() {
                                     </div>
                                 </div>
                             )}
+                            {cvSemTexto && <PdfSemTexto />}
                             <input ref={fileRef} type="file" accept="application/pdf" hidden onChange={(e) => handleCv(e.target.files?.[0])} />
                             {cvName && analiseCv?.disponivel && !extraAtivo && (
                                 <Link to="/app/curriculo" className="cv-entrada">

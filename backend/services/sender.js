@@ -14,7 +14,7 @@ import { jaContatado, enderecos } from './mesmoRecrutador.js';
 import { enderecosSemDominio } from './emailDominio.js';
 import { emailDeContatoValido, ehErroDeDestinatario } from './emailContato.js';
 import { premiarIndicacao } from './indicacao.js';
-import { emailsBloqueados } from './emailVoltou.js';
+import { emailsBloqueados, emailsQueVoltaramPara } from './emailVoltou.js';
 import { perfilDoUsuario } from './perfis.js';
 import { modeloComIa } from './emailIa.js';
 import { curriculoParaVaga } from './cvSobMedida.js';
@@ -68,12 +68,14 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
     if (await jaContatado(userId, job.Email, job.JobTitle)) return { skipped: true, motivo: 'recrutador' };
     // Domínio que não existe vira bounce na caixa da pessoa (services/emailDominio.js).
     const destinos = enderecos(job.Email);
-    if ((await enderecosSemDominio(destinos)).length === destinos.length) {
+    const semDominio = await enderecosSemDominio(destinos);
+    if (semDominio.length === destinos.length) {
         throw new ApplyError('O email desta vaga não existe (o domínio não recebe email).', 422);
     }
-    // Endereço que voltou para quem já mandou (emailVoltou.js): sai da lista; sem nenhum, não envia.
-    const bloqueados = await emailsBloqueados();
-    const para = destinos.filter((e) => !bloqueados.has(e));
+    // Endereço que voltou (emailVoltou.js), para todos ou só para esta pessoa, e endereço
+    // de domínio morto ao lado de um bom: saem da lista; sem nenhum, não envia.
+    const fora = new Set([...await emailsBloqueados(), ...await emailsQueVoltaramPara(userId), ...semDominio]);
+    const para = destinos.filter((e) => !fora.has(e));
     if (!para.length) throw new ApplyError('O email desta vaga não existe mais: voltou para quem já enviou.', 422);
 
     const match = computeMatch(profile, job);

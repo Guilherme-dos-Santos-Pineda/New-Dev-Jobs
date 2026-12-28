@@ -25,6 +25,11 @@ test('sem MX mas com endereço, o servidor ainda pode receber: passa', async () 
     assert.equal(await dominioRecebeEmail('so-a.com.br', falso), true);
 });
 
+test('MX nulo (RFC 7505): o domínio diz que não recebe email, mesmo tendo site', async () => {
+    const falso = dnsFalso({ 'mx-nulo.com.br': { mx: [{ exchange: '', priority: 0 }], a: ['1.2.3.4'] } });
+    assert.equal(await dominioRecebeEmail('mx-nulo.com.br', falso), false);
+});
+
 test('timeout do DNS não barra: na dúvida, envia', async () => {
     const falso = dnsFalso({ 'lento.com.br': { mx: erro('ETIMEOUT'), a: erro('ETIMEOUT'), aaaa: erro('ETIMEOUT') } });
     assert.equal(await dominioRecebeEmail('lento.com.br', falso), true);

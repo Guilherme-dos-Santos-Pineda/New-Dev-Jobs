@@ -172,7 +172,7 @@ function DetalheCandidatura({ a, onClose, t, onAvisou }) {
             setConfirmando(false);
             toast.show(r.bloqueados?.length
                 ? t('Obrigado! Esse email saiu da lista de todo mundo.')
-                : t('Obrigado! Quando mais alguém avisar, esse email sai da lista de todo mundo.'));
+                : t('Obrigado! Esse email não recebe mais o seu currículo. Quando mais gente avisar, ele sai da lista de todo mundo.'));
             onAvisou?.();
         } catch (e) { toast.show(e.message, 'error'); }
         finally { trava.current = false; }

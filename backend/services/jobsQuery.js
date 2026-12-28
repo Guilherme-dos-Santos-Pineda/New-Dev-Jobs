@@ -1,5 +1,5 @@
 import sql from '../lib/sql.js';
-import { vagasComEmailBloqueado } from './emailVoltou.js';
+import { vagasComEmailMorto } from './emailVoltou.js';
 import { computeMatch } from './matching.js';
 import { detectArea, detectLevel, detectModality, jobIsBR, areaDaVaga, nivelDaVaga, areaForaDeTI, contratoDaVaga, vagaEmEspanhol, regioesDaVaga, exigeEstarNosEUA } from './classify.js';
 import { idsComDislike } from './jobFeedback.js';
@@ -335,8 +335,9 @@ async function computeMatches(userId, perfilId = null) {
     const vagas = await vagasDoFeed();
     const candidaturas = await sql`select "JobId" from "Applications" where "UserId" = ${userId}`;
     // Já enviada ou com 👎: sai do feed desta pessoa.
-    // Email que voltou e foi bloqueado (emailVoltou.js) também sai, para todo mundo.
-    const resolvidas = new Set([...candidaturas.map((r) => String(r.JobId)), ...await idsComDislike(userId), ...await vagasComEmailBloqueado(vagas)]);
+    // Email que voltou (emailVoltou.js) também sai: para todos se foi bloqueado, e
+    // para quem avisou mesmo sem bloqueio.
+    const resolvidas = new Set([...candidaturas.map((r) => String(r.JobId)), ...await idsComDislike(userId), ...await vagasComEmailMorto(vagas, userId)]);
 
     const noneApplied = new Set(); // as candidatadas já saíram acima
     const ordenadas = candidatasDoPerfil(vagas, profile, resolvidas)

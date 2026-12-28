@@ -2,6 +2,13 @@
 
 Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 
+## 2026-12-28 — Emails que voltam
+
+- **Mais avisos de "O email voltou"**: o teto era 5 por dia para todos e agora acompanha o plano (grátis 8, Automático 20, Automático + IA 40, em 24 horas).
+- **Vaga recente mais protegida**: endereço com post dos últimos 90 dias só sai para todos com 4 pessoas diferentes; o antigo segue com 2. Conta com o Gmail desconectado não conta.
+- **Quem avisou não manda mais para aquele endereço**, mesmo que ninguém mais avise.
+- **Envio**: endereço de domínio que não recebe email sai da lista quando a vaga tem mais de um.
+
 ## 2026-11-19 — Relatos do grupo
 
 - **"Esse email voltou"** em Enviadas: com 2 pessoas (ou o admin) o endereço sai do feed de todos e o envio recusa. Só avisa quem mandou pelo Gmail, até 5 por dia. O endereço da Randstad que voltou para 14 pessoas já está bloqueado.

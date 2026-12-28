@@ -10,6 +10,9 @@ import dns from 'node:dns/promises';
 // existem (`.com.b`, `flarcinsulting.com.br`), 0,8% das vagas. Caixa que não existe
 // num domínio válido continua sem como saber daqui.
 //
+// "MX nulo" (RFC 7505, registro MX com servidor vazio) é o domínio dizendo que não
+// recebe email nenhum: vale como "não existe".
+//
 // Só barra o que o DNS diz com certeza que não existe. Falha de rede ou timeout
 // conta como "existe": barrar por dúvida mataria vaga boa.
 
@@ -17,10 +20,13 @@ const VALIDADE_MS = 24 * 60 * 60 * 1000;
 const cache = new Map();
 const NAO_EXISTE = new Set(['ENOTFOUND', 'ENODATA', 'NXDOMAIN']);
 
+const mxNulo = (r) => r.length > 0 && r.every((x) => x?.exchange === '' || x?.exchange === '.');
+
+/** true/false, null se não deu para saber, 'nulo' se o domínio recusa email. */
 async function temRegistro(resolver, dominio) {
     try {
         const r = await resolver(dominio);
-        return r.length > 0 ? true : false;
+        return mxNulo(r) ? 'nulo' : r.length > 0;
     } catch (e) {
         return NAO_EXISTE.has(e.code) ? false : null;
     }
@@ -35,7 +41,8 @@ export async function dominioRecebeEmail(dominio, consultar = dns) {
 
     let ok = true;
     const mx = await temRegistro(consultar.resolveMx.bind(consultar), d);
-    if (mx === false) {
+    if (mx === 'nulo') ok = false;
+    else if (mx === false) {
         const a = await temRegistro(consultar.resolve4.bind(consultar), d);
         const aaaa = a ? true : await temRegistro(consultar.resolve6.bind(consultar), d);
         ok = !(a === false && aaaa === false);

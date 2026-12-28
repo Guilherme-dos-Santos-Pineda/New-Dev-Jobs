@@ -19,7 +19,7 @@ const { default: sql } = await import('../lib/sql.js');
 const { getMatches, invalidateMatches, passesFilters } = await import('../services/jobsQuery.js');
 const { feedbackDisponivel } = await import('../services/jobFeedback.js');
 const { enderecos, marcasDaVaga, contatadosRecentes } = await import('../services/mesmoRecrutador.js');
-const { emailsBloqueados } = await import('../services/emailVoltou.js');
+const { emailsBloqueados, emailsQueVoltaramPara } = await import('../services/emailVoltou.js');
 const bloqueados = await emailsBloqueados();
 const { vagaDentroDaIdade } = await import('../config/idadeVaga.js');
 
@@ -33,12 +33,13 @@ for (const u of users) {
     const aplicadas = new Set((await sql`select "JobId" from "Applications" where "UserId"=${u.Id}`).map(r=>String(r.JobId)));
     // 👎 do usuário sai do feed, igual a "já enviada" (migration 0017; sem ela, nada).
     if (await feedbackDisponivel()) for (const r of await sql`select "JobId" from "JobFeedback" where "UserId"=${u.Id} and "Voto"=-1`) aplicadas.add(String(r.JobId));
+    const meusVoltaram = await emailsQueVoltaramPara(u.Id);
     // Referencia: caminho ANTIGO (varredura completa em JS)
     const ref = new Set(todas
         // Post com mais de 6 meses sai na leitura do feed (config/idadeVaga.js, 25/11/2026).
         .filter(j => j.Email && !aplicadas.has(String(j.Id)) && vagaDentroDaIdade(j))
-        // "Esse email voltou" (emailVoltou.js): vaga com o email inteiro bloqueado sai.
-        .filter(j => !enderecos(j.Email).every(e => bloqueados.has(e)))
+        // "Esse email voltou" (emailVoltou.js): vaga com o email inteiro bloqueado, ou avisado por ela, sai.
+        .filter(j => !enderecos(j.Email).every(e => bloqueados.has(e) || meusVoltaram.has(e)))
         .filter(j => passesFilters(j, profile))
         .map(j => String(j.Id)));
 

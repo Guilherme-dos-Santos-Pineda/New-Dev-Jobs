@@ -867,7 +867,7 @@ const EN = {
     "Buscar por vaga, empresa ou email": "Search by job, company or email",
     "Nada com esse filtro.": "Nothing matches this filter.",
     "Obrigado! Esse email saiu da lista de todo mundo.": "Thanks! That email was removed for everyone.",
-    "Obrigado! Quando mais alguém avisar, esse email sai da lista de todo mundo.": "Thanks! Once someone else reports it too, that email is removed for everyone.",
+    "Obrigado! Esse email não recebe mais o seu currículo. Quando mais gente avisar, ele sai da lista de todo mundo.": "Thanks! That email won't get your résumé again. Once more people report it, it is removed for everyone.",
     "Você avisou que este email voltou. Valeu!": "You reported that this email bounced. Thanks!",
     "Você recebeu no seu Gmail um aviso de que este endereço não existe (\"Endereço não encontrado\")?": "Did Gmail tell you this address does not exist (\"Address not found\")?",
     "Sim, o email voltou": "Yes, it bounced",

@@ -4,6 +4,7 @@ import sql from '../lib/sql.js';
 import { requireAuth } from '../middleware/auth.js';
 import { planOf } from '../config/plans.js';
 import { uploadCv, removeCv } from '../lib/cvStorage.js';
+import { pdfTemTexto } from '../services/pdfText.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
 import { esquecerVagasPorLink } from '../services/vagasPorLink.js';
 import { planUsage } from '../services/usage.js';
@@ -125,7 +126,7 @@ router.post('/:id/cv', requireAuth, (req, res) => {
             const anterior = extra.Dados?.CvPath;
             if (anterior && anterior !== key) await removeCv(anterior);
             esquecer(req.user.Id);
-            res.json({ profile: publicProfile(perfilEfetivo(await principalDe(req.user.Id), { ...extra, Dados: dados })) });
+            res.json({ profile: publicProfile(perfilEfetivo(await principalDe(req.user.Id), { ...extra, Dados: dados })), semTexto: !(await pdfTemTexto(req.file.buffer)) });
         } catch (e) {
             console.error('Erro no upload do CV do segundo perfil:', e.message);
             res.status(500).json({ error: 'Erro ao salvar o currículo' });

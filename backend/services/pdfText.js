@@ -1,4 +1,5 @@
 import { getDocumentProxy } from 'unpdf';
+import { MIN_TEXTO_CV } from './analiseCvLogic.js';
 
 // Extrai o texto do PDF preservando as quebras de linha originais
 // (essenciais para o parser do LinkedIn). Usa o `hasEOL` dos itens do pdfjs.
@@ -18,4 +19,10 @@ export async function pdfToText(buffer) {
     }
 
     return lines.join('\n');
+}
+
+/** O PDF tem texto de verdade? Sem ele a IA não lê, nem o sistema de triagem do recrutador. */
+export async function pdfTemTexto(buffer) {
+    const texto = await pdfToText(buffer).catch(() => '');
+    return texto.trim().length >= MIN_TEXTO_CV;
 }

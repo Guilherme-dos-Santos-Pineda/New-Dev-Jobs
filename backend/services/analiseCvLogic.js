@@ -19,6 +19,9 @@ export { conferirFatos };
 export const LIMITE_ANALISES = 2;
 export const MAX_TEXTO_CV = 15000;
 export const MIN_TEXTO_CV = 200;
+// "Imprimir em PDF" do Windows pode transformar cada letra em desenho: na tela parece
+// normal, mas não há texto (caso real, 28/12/2026). Diz a causa e o conserto.
+export const AVISO_PDF_SEM_TEXTO = 'Seu PDF não tem texto que dê para ler: as letras viraram imagem. Isso acontece com "Imprimir em PDF" ou currículo escaneado. Abra o arquivo original (Word, Google Docs ou Canva), use "Baixar" ou "Salvar como PDF" e anexe de novo em Meu perfil.';
 
 const AREA_LEGIVEL = {
     frontend: 'front-end', backend: 'back-end', fullstack: 'full stack', dev: 'desenvolvimento de software',

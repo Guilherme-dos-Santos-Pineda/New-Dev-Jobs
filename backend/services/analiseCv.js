@@ -6,7 +6,7 @@ import { getMatches } from './jobsQuery.js';
 import { estadoIaDe, registrarUso } from './iaPlano.js';
 import {
     SISTEMA, mensagemDoUsuario, lerResposta, palavrasDoFeed, analisesRestantes,
-    MIN_TEXTO_CV, lerControle, acessoLiberado, LIMITE_MAXIMO, EXTRAS_MAXIMO,
+    MIN_TEXTO_CV, AVISO_PDF_SEM_TEXTO, lerControle, acessoLiberado, LIMITE_MAXIMO, EXTRAS_MAXIMO,
     formaDoCurriculo, curriculoTemConteudo,
 } from './analiseCvLogic.js';
 
@@ -203,7 +203,7 @@ export async function analisarCurriculo(userId, { admin = false } = {}) {
 
         const textoCv = (await pdfToText(await getCvBuffer(perfil.CvPath)).catch(() => '')).trim();
         if (textoCv.length < MIN_TEXTO_CV) {
-            throw new AnaliseError('Não conseguimos ler o texto do seu PDF. Ele parece ser uma imagem: exporte o currículo como PDF de texto (no Word ou no Google Docs, "Salvar como PDF") e anexe de novo.', 422);
+            throw new AnaliseError(AVISO_PDF_SEM_TEXTO, 422);
         }
 
         const palavras = palavrasDoFeed(await getMatches(userId).catch(() => []));

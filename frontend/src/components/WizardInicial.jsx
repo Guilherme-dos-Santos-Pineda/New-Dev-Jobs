@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { api } from '../api.js';
+import PdfSemTexto from './PdfSemTexto.jsx';
 import { useAuth } from '../auth.jsx';
 import { useToast } from './Toast.jsx';
 import { useT } from '../lib/i18n.jsx';
@@ -48,6 +49,7 @@ export default function WizardInicial({ onPronto, onPular }) {
     const [skills, setSkills] = useState([]);
     const [empresas, setEmpresas] = useState([]); // onde a pessoa trabalha: nunca recebe o currículo
     const [temCv, setTemCv] = useState(false);
+    const [cvSemTexto, setCvSemTexto] = useState(false);
     const [lendoCv, setLendoCv] = useState(false);
     const [salvando, setSalvando] = useState(false);
     const [modoEnvio, setModoEnvio] = useState('auto'); // 'auto' (conectar Gmail) | 'proprio'
@@ -69,8 +71,10 @@ export default function WizardInicial({ onPronto, onPular }) {
         if (!arquivo) return;
         setLendoCv(true);
         try {
-            await api.uploadCv(arquivo);
+            const { semTexto } = await api.uploadCv(arquivo);
             setTemCv(true);
+            setCvSemTexto(!!semTexto);
+            if (semTexto) return; // não há habilidade para ler: o aviso na tela diz o que fazer
             try {
                 const { extracted } = await api.importLinkedin(arquivo);
                 const achadas = (extracted?.skills || []).slice(0, 15);
@@ -201,6 +205,7 @@ export default function WizardInicial({ onPronto, onPular }) {
                                     : <><i className="ti ti-upload" /> {temCv ? t('Trocar o PDF') : t('Escolher PDF')}</>}
                             </button>
 
+                            {cvSemTexto && <PdfSemTexto />}
                             {temCv && (
                                 <div className="notice ok wizard-ok">
                                     <i className="ti ti-circle-check" />

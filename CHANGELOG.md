@@ -2,6 +2,11 @@
 
 Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 
+## 2026-12-28 — Currículo em PDF sem texto
+
+- O app avisa na hora quando o PDF anexado não tem texto (letras viraram imagem) e diz como resolver.
+- A versão do currículo por área passou a explicar a causa, igual à análise.
+
 ## 2026-12-28 — Emails que voltam
 
 - **Mais avisos de "O email voltou"**: o teto era 5 por dia para todos e agora acompanha o plano (grátis 8, Automático 20, Automático + IA 40, em 24 horas).

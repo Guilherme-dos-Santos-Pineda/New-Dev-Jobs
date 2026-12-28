@@ -9,6 +9,7 @@ import { vagasComEmailMorto } from './emailVoltou.js';
 import { perfilDoUsuario } from './perfis.js';
 import { DIAS_POST_ANTIGO } from '../config/idadeVaga.js';
 import { esquecerVagasPorLink } from './vagasPorLink.js';
+import { foraDoSalario, salarioDaVaga } from './salarioLogic.js';
 
 // =========================
 // "Seu perfil tem pouca vaga" (Vagas): quanto cada mudança no perfil traria
@@ -38,6 +39,44 @@ function contar(ctx, perfil) {
 /** Perfil salvo muda o feed: a sugestão guardada cai junto (senão a tela mostra a de antes). */
 export function esquecerSugestoes(userId) {
     memo.delete(userId);
+    for (const k of semSalario.keys()) if (k.startsWith(`${userId}:`)) semSalario.delete(k);
+}
+
+// =========================
+// Quantas vagas sobram com o filtro de salário (28/12/2026)
+// =========================
+// A tela pergunta a cada mudança no campo. O feed da pessoa SEM o filtro de salário
+// fica guardado 2 minutos, e cada pergunta só aplica o salário por cima.
+const semSalario = new Map(); // "userId:perfilId" -> { em, promise }
+const SALARIO_MS = 2 * 60 * 1000;
+
+async function feedSemSalario(userId, perfilId) {
+    const ctx = await contexto(userId, perfilId);
+    const livre = { ...ctx.perfil, SalaryMin: null, StrictSalary: false };
+    const vagas = candidatasDoPerfil(ctx.vagas, livre, ctx.resolvidas)
+        .map((j) => ({ job: j, ...shapeJob(j, livre, new Set()) }))
+        .sort((a, b) => b.matchScore - a.matchScore);
+    return { vagas, contatados: ctx.contatados, perfil: ctx.perfil };
+}
+
+/** { total, ficam, comSalario }: o feed sem o filtro, com ele, e quantas dizem o salário. */
+export async function contarPeloSalario(userId, perfilId = null, filtro = null) {
+    const chave = `${userId}:${perfilId || ''}`;
+    let g = semSalario.get(chave);
+    if (!g || Date.now() - g.em > SALARIO_MS) {
+        const promise = feedSemSalario(userId, perfilId).catch((e) => { semSalario.delete(chave); throw e; });
+        g = { em: Date.now(), promise };
+        semSalario.set(chave, g);
+        if (semSalario.size > 30) semSalario.delete(semSalario.keys().next().value);
+    }
+    const { vagas, contatados, perfil } = await g.promise;
+    const f = filtro || perfil;
+    const conta = (lista) => umaPorRecrutador(lista, contatados).length;
+    return {
+        total: conta(vagas),
+        ficam: conta(vagas.filter((v) => !foraDoSalario(v.job, f))),
+        comSalario: conta(vagas.filter((v) => salarioDaVaga(v.job))),
+    };
 }
 
 /** { total, pouca, sugestoes: [{ id, texto, ganho }] } */
@@ -73,6 +112,8 @@ export async function aplicarSugestao(user, id) {
     if (p.PostingDays != null) await sql`update "Profiles" set "PostingDays" = ${p.PostingDays}, "UpdatedAt" = now() where "UserId" = ${user.Id}`;
     if (p.Region) await sql`update "Profiles" set "Region" = ${p.Region}, "UpdatedAt" = now() where "UserId" = ${user.Id}`;
     if (p.StrictModality === false) await sql`update "Profiles" set "StrictModality" = false, "UpdatedAt" = now() where "UserId" = ${user.Id}`;
+    if (p.StrictSalary === false) await sql`update "Profiles" set "StrictSalary" = false, "UpdatedAt" = now() where "UserId" = ${user.Id}`;
+    if ('SalaryMin' in p) await sql`update "Profiles" set "SalaryMin" = null, "UpdatedAt" = now() where "UserId" = ${user.Id}`;
     if (p.RequiredKeywords) await sql`update "Profiles" set "RequiredKeywords" = ${sql.json(p.RequiredKeywords)}, "UpdatedAt" = now() where "UserId" = ${user.Id}`;
     invalidateMatches(user.Id);
     esquecerVagasPorLink(user.Id);

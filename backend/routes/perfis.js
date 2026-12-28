@@ -6,6 +6,7 @@ import { planOf } from '../config/plans.js';
 import { uploadCv, removeCv } from '../lib/cvStorage.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
 import { esquecerVagasPorLink } from '../services/vagasPorLink.js';
+import { esquecerSugestoes } from '../services/ampliarPerfil.js';
 import { planUsage } from '../services/usage.js';
 import { perfisDisponivel, extraGuardado } from '../services/perfis.js';
 import { perfilEfetivo, dadosProprios, limparNome, cotaValida, maxPerfis } from '../services/perfisLogic.js';
@@ -36,6 +37,7 @@ async function extraDe(userId, id) {
 function esquecer(userId) {
     invalidateMatches(userId);
     esquecerVagasPorLink(userId);
+    esquecerSugestoes(userId);
 }
 
 // GET /api/perfis: o seletor (nomes, cota) e se a pessoa pode ter o segundo.

@@ -12,6 +12,7 @@ import TagInput from '../components/TagInput.jsx';
 import EmailSettings from './Settings.jsx';
 import AutoEnvio from '../components/AutoEnvio.jsx';
 import PerfisSeletor from '../components/PerfisSeletor.jsx';
+import FiltroSalario from '../components/FiltroSalario.jsx';
 
 const SUGGESTED = ['JavaScript', 'TypeScript', 'Node.js', 'React', 'Python', 'C#', '.NET', 'Java', 'SQL', 'AWS', 'Docker', 'Git'];
 const POSTING_OPTIONS = [
@@ -23,7 +24,7 @@ const EMPTY = {
     skills: [], seniorities: [], modalities: [], areas: [], salaryMin: '', salaryMax: '', headline: '',
     phone: '', whatsapp: '', linkedin: '', github: '', portfolio: '',
     requiredKeywords: [], blockedWords: [], blockedDomains: [], strictLevel: false, postingDays: '', region: 'br', contracts: [], regions: [],
-    states: [], cities: [], showPcd: false, podeTrabalharEUA: false, strictModality: false,
+    states: [], cities: [], showPcd: false, podeTrabalharEUA: false, strictModality: false, strictSalary: false,
 };
 
 export default function Profile() {
@@ -83,7 +84,7 @@ export default function Profile() {
             requiredKeywords: p.requiredKeywords || [], blockedWords: p.blockedWords || [],
             blockedDomains: p.blockedDomains || [],
             strictLevel: !!p.strictLevel, postingDays: p.postingDays ?? '', region: p.region || 'br',
-            states: p.states || [], cities: p.cities || [], showPcd: !!p.showPcd, podeTrabalharEUA: !!p.podeTrabalharEUA, strictModality: !!p.strictModality,
+            states: p.states || [], cities: p.cities || [], showPcd: !!p.showPcd, podeTrabalharEUA: !!p.podeTrabalharEUA, strictModality: !!p.strictModality, strictSalary: !!p.strictSalary,
             contracts: p.contracts || [], contratoLigado: !!p.contratoLigado,
             regions: p.regions || [], regiaoLigada: !!p.regiaoLigada,
         };
@@ -588,18 +589,8 @@ export default function Profile() {
                         <div className="card">
                             <div className="sec-card-head"><h2>{t('Filtros avançados')}</h2><span className="badge warn">Opcional</span></div>
                             <div className="why"><i className="ti ti-info-circle" />{t('Não precisa mexer aqui para começar. Use quando já tiver visto as vagas e quiser tirar algum tipo da sua lista.')}</div>
-                            {!extraAtivo && <div className="grid-2">
-                                <div className="field">
-                                    <label>Pretensão mínima (R$)</label>
-                                    <input className="input" type="number" min="0" value={form.salaryMin}
-                                        onChange={(e) => set('salaryMin', e.target.value)} placeholder="4000" />
-                                </div>
-                                <div className="field">
-                                    <label>Pretensão máxima (R$)</label>
-                                    <input className="input" type="number" min="0" value={form.salaryMax}
-                                        onChange={(e) => set('salaryMax', e.target.value)} placeholder="8000" />
-                                </div>
-                            </div>}
+                            <FiltroSalario min={form.salaryMin} so={form.strictSalary} perfil={ativo}
+                                onMin={(v) => set('salaryMin', v)} onSo={(v) => set('strictSalary', v)} />
 
                             <div className="field">
                                 <label>Onde se candidatar (país das vagas)</label>

@@ -13,6 +13,7 @@
 export const CAMPOS_PROPRIOS = [
     'Skills', 'Levels', 'Modalities', 'Areas', 'StrictLevel', 'StrictModality', 'PostingDays',
     'Region', 'Regions', 'States', 'Cities', 'Contracts', 'RequiredKeywords', 'ShowPcd', 'PodeTrabalharEUA',
+    'SalaryMin', 'StrictSalary',
     'Headline', 'CvPath', 'CvName',
 ];
 

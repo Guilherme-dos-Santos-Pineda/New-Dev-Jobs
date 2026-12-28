@@ -2,6 +2,12 @@
 
 Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 
+## 2026-12-28 — Filtro de salário
+
+- **Salário mínimo agora filtra.** O campo existia no perfil e não era lido.
+- **"Só vagas com salário divulgado"**: opção nova, desligada por padrão, com a contagem de vagas que ficam.
+- O salário aparece no detalhe da vaga, também em Vagas por link. Migration `0037`.
+
 ## 2026-12-28 — Emails que voltam
 
 - **Mais avisos de "O email voltou"**: o teto era 5 por dia para todos e agora acompanha o plano (grátis 8, Automático 20, Automático + IA 40, em 24 horas).

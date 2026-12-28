@@ -9,7 +9,7 @@ import { normalizeList, normalizeDomain, normalizeBloqueio } from '../services/n
 import { uploadCv, removeCv } from '../lib/cvStorage.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
 import { esquecerVagasPorLink } from '../services/vagasPorLink.js';
-import { sugestoesDePerfil, aplicarSugestao, esquecerSugestoes, ofertaSoRecentes, ligarSoRecentes } from '../services/ampliarPerfil.js';
+import { sugestoesDePerfil, aplicarSugestao, esquecerSugestoes, ofertaSoRecentes, ligarSoRecentes, contarPeloSalario } from '../services/ampliarPerfil.js';
 
 const router = Router();
 
@@ -24,7 +24,7 @@ const EMPTY_PROFILE = {
     Skills: [], Seniority: null, Modality: null, SalaryMin: null, SalaryMax: null,
     Headline: null, Phone: null, Whatsapp: null, Linkedin: null, Github: null, Portfolio: null,
     RequiredKeywords: [], BlockedWords: [], BlockedDomains: [], Levels: [], Modalities: [], Areas: [],
-    StrictLevel: false, PostingDays: null, Region: 'br', States: [], Cities: [], ShowPcd: false, PodeTrabalharEUA: false, StrictModality: false, Contracts: [], Regions: [],
+    StrictLevel: false, PostingDays: null, Region: 'br', States: [], Cities: [], ShowPcd: false, PodeTrabalharEUA: false, StrictModality: false, StrictSalary: false, Contracts: [], Regions: [],
 };
 
 let temColunaContratos = false;
@@ -57,12 +57,12 @@ async function upsertProfile(userId, f) {
     await sql`
         insert into "Profiles" ("UserId", "Skills", "Seniority", "Modality", "SalaryMin", "SalaryMax", "Headline",
             "Phone", "Whatsapp", "Linkedin", "Github", "Portfolio",
-            "RequiredKeywords", "BlockedWords", "BlockedDomains", "Levels", "Modalities", "Areas", "StrictLevel", "PostingDays", "Region", "States", "Cities", "ShowPcd", "StrictModality", "PodeTrabalharEUA", "UpdatedAt")
+            "RequiredKeywords", "BlockedWords", "BlockedDomains", "Levels", "Modalities", "Areas", "StrictLevel", "PostingDays", "Region", "States", "Cities", "ShowPcd", "StrictModality", "PodeTrabalharEUA", "StrictSalary", "UpdatedAt")
         values (${userId}, ${sql.json(f.Skills)}, ${f.Seniority}, ${f.Modality}, ${f.SalaryMin}, ${f.SalaryMax}, ${f.Headline},
             ${f.Phone}, ${f.Whatsapp}, ${f.Linkedin}, ${f.Github}, ${f.Portfolio},
             ${sql.json(f.RequiredKeywords)}, ${sql.json(f.BlockedWords)}, ${sql.json(f.BlockedDomains)},
             ${sql.json(f.Levels)}, ${sql.json(f.Modalities)}, ${sql.json(f.Areas || [])}, ${f.StrictLevel}, ${f.PostingDays}, ${f.Region || 'br'},
-            ${sql.json(f.States)}, ${sql.json(f.Cities)}, ${f.ShowPcd}, ${f.StrictModality}, ${!!f.PodeTrabalharEUA}, now())
+            ${sql.json(f.States)}, ${sql.json(f.Cities)}, ${f.ShowPcd}, ${f.StrictModality}, ${!!f.PodeTrabalharEUA}, ${!!f.StrictSalary}, now())
         on conflict ("UserId") do update set
             "Skills" = excluded."Skills", "Seniority" = excluded."Seniority", "Modality" = excluded."Modality",
             "SalaryMin" = excluded."SalaryMin", "SalaryMax" = excluded."SalaryMax", "Headline" = excluded."Headline",
@@ -71,7 +71,7 @@ async function upsertProfile(userId, f) {
             "RequiredKeywords" = excluded."RequiredKeywords", "BlockedWords" = excluded."BlockedWords",
             "BlockedDomains" = excluded."BlockedDomains", "Levels" = excluded."Levels", "Modalities" = excluded."Modalities",
             "Areas" = excluded."Areas", "StrictLevel" = excluded."StrictLevel", "PostingDays" = excluded."PostingDays", "Region" = excluded."Region",
-            "States" = excluded."States", "Cities" = excluded."Cities", "ShowPcd" = excluded."ShowPcd", "StrictModality" = excluded."StrictModality", "PodeTrabalharEUA" = excluded."PodeTrabalharEUA", "UpdatedAt" = now()`;
+            "States" = excluded."States", "Cities" = excluded."Cities", "ShowPcd" = excluded."ShowPcd", "StrictModality" = excluded."StrictModality", "PodeTrabalharEUA" = excluded."PodeTrabalharEUA", "StrictSalary" = excluded."StrictSalary", "UpdatedAt" = now()`;
 
     await gravaContratos(userId, f.Contracts || []);
     await gravaRegioes(userId, f.Regions || []);
@@ -113,6 +113,7 @@ function publicProfile(p) {
         showPcd: !!p.ShowPcd,
         podeTrabalharEUA: !!p.PodeTrabalharEUA,
         strictModality: !!p.StrictModality,
+        strictSalary: !!p.StrictSalary,
         contracts: parseArr(p.Contracts),
         // Sem a coluna (migration 0022) a tela esconde o campo.
         contratoLigado: p.Contracts !== undefined,
@@ -170,6 +171,7 @@ export function camposDoPerfil(b = {}) {
         ShowPcd: !!b.showPcd,
         PodeTrabalharEUA: !!b.podeTrabalharEUA,
         StrictModality: !!b.strictModality,
+        StrictSalary: !!b.strictSalary,
         Contracts: filterAllowed(b.contracts, ALLOWED_CONTRACTS),
         Regions: filterAllowed(b.regions, ALLOWED_REGIONS),
     };
@@ -211,6 +213,17 @@ router.post('/recentes', requireAuth, async (req, res) => {
     try { res.json(await ligarSoRecentes(req.user.Id, idDoPerfil(req.body?.perfil))); } catch (e) {
         console.error(`só recentes: ${e.message}`);
         res.status(500).json({ error: 'Não deu para mudar o perfil agora.' });
+    }
+});
+
+// Quantas vagas sobram com este salário (contarPeloSalario), antes de a pessoa salvar.
+router.get('/salario', requireAuth, async (req, res) => {
+    const min = Math.round(Number(req.query.min)) || 0;
+    try {
+        res.json(await contarPeloSalario(req.user.Id, idDoPerfil(req.query.perfil), { SalaryMin: min > 0 ? min : null, StrictSalary: req.query.so === '1' }));
+    } catch (e) {
+        console.warn(`contagem por salário: ${e.message}`);
+        res.json({ total: null });
     }
 });
 

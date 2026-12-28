@@ -6,6 +6,7 @@ import { computeMatch } from './matching.js';
 import { extractSkills } from './scraper.js';
 import { semContato } from './highlights.js';
 import { linkDoPost } from './linkDoPost.js';
+import { salarioDaVaga } from './salarioLogic.js';
 import { lerSnapshot, gravadorDeSnapshot } from '../lib/snapshotDisco.js';
 
 // =========================
@@ -118,6 +119,7 @@ export function vagasParaPerfil(vagas, perfil, agora = Date.now()) {
             mods: Array.isArray(vaga.Mods) ? vaga.Mods : [],
             fonte: vaga.Anunciada ? 'anuncio' : vaga.Parceiro ? 'parceiro' : 'post',
             parceiro: !!vaga.Parceiro,
+            salario: salarioDaVaga(vaga)?.texto ?? null,
         }));
 }
 

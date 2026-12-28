@@ -69,6 +69,12 @@ export function variantesDoPerfil(perfil) {
     if (mods.length && !mods.includes('hibrido')) {
         out.push({ id: 'hibrido', texto: 'Aceitar vaga híbrida também', patch: { Modalities: [...mods, 'hibrido'] } });
     }
+    if (perfil?.StrictSalary) {
+        out.push({ id: 'semSalario', texto: 'Aceitar vaga que não diz o salário', patch: { StrictSalary: false } });
+    }
+    if (Number(perfil?.SalaryMin) > 0) {
+        out.push({ id: 'salarioMinimo', texto: 'Tirar o salário mínimo', patch: { SalaryMin: null } });
+    }
     if (Number(perfil?.PostingDays) > 0) {
         out.push({ id: 'antigas', texto: 'Incluir vagas mais antigas', patch: { PostingDays: 0 } });
     }

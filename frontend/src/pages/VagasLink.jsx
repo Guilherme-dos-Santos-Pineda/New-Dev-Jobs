@@ -148,6 +148,7 @@ export default function VagasLink() {
                             </div>
                             {aberta === v.id && v.description && (
                                 <div className="vh-detalhe">
+                                    {v.salario && <div className="vh-chips"><span className="chip muted"><i className="ti ti-cash" /> {v.salario}</span></div>}
                                     <div className="det-descricao">{v.description}</div>
                                 </div>
                             )}

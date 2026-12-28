@@ -12,6 +12,7 @@ import { FILTRO_DATA_ATIVO } from '../config/filtroData.js';
 import { niveisAceitos } from '../config/niveis.js';
 import { umaPorRecrutador, contatadosRecentes, enderecos } from './mesmoRecrutador.js';
 import { foraDoLocal, vagaExclusivaPcd } from './localVaga.js';
+import { foraDoSalario, salarioDaVaga } from './salarioLogic.js';
 import { coladasDe } from './vagasColadas.js';
 import { perfilDoUsuario, extraAtivo } from './perfis.js';
 
@@ -145,6 +146,8 @@ export function passesFilters(job, profile, { semEmail = false } = {}) {
     }
 
     if (foraDoLocal(job, profile)) return false;
+    // Salário mínimo e "só com salário divulgado" (salarioLogic.js).
+    if (foraDoSalario(job, profile)) return false;
 
     // Só tira a vaga que diz outro contrato: 51% dos posts não dizem nenhum, e
     // esconder esses esvaziaria a lista.
@@ -181,6 +184,7 @@ export function shapeJob(job, profile, appliedSet) {
         // Classificação persistida: a tela mostra área, nível e modalidade em
         // cada vaga para a pessoa decidir sem abrir o post.
         area: (job.Area === 'nontech' ? areaForaDeTI(job) : job.Area) ?? null, level: job.Level ?? null, mods: parseArr(job.Mods), location: job.Location ?? null,
+        salario: salarioDaVaga(job)?.texto ?? null,
     };
 }
 

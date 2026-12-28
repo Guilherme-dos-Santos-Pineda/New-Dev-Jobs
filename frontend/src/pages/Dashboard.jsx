@@ -459,6 +459,7 @@ export default function Dashboard() {
                                                 {v.area && v.area !== 'other' && <span className="chip muted">{AREA_NOME[v.area] || v.area}</span>}
                                                 {v.level && <span className="chip muted">{NIVEL_NOME[v.level] || v.level}</span>}
                                                 {(v.mods || []).map((m) => <span key={m} className="chip muted">{MOD_NOME[m] || m}</span>)}
+                                                {v.salario && <span className="chip muted"><i className="ti ti-cash" /> {v.salario}</span>}
                                                 {v.location
                                                     ? <span className="chip muted">{v.location}</span>
                                                     : !(v.mods || []).includes('remoto') && <span className="chip muted">{t('Local não informado')}</span>}

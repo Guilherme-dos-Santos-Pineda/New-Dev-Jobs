@@ -1,5 +1,6 @@
 import sql from '../lib/sql.js';
 import { getMatches } from './jobsQuery.js';
+import { contarPeloSalario } from './ampliarPerfil.js';
 import { expandirAreas, AREAS_FORA_DE_TI, AREA_LIDERANCA, AREA_LIDERANCA_TI } from '../config/areas.js';
 import { LIKE_EMAIL } from './emailContato.js';
 import { FILTRO_DATA_ATIVO } from '../config/filtroData.js';
@@ -100,6 +101,14 @@ export async function diagnosticoDoFeed(userId) {
     if (mods.length) await passo('modalidade', mods.join(', '), sql`${fArea} ${fPais} ${fData} ${fNivel} ${fMod}`);
     if (exigidas.length) await passo('palavras exigidas', `${parseArr(perfil.RequiredKeywords).join(', ')} (basta UMA)`, sql`${fArea} ${fPais} ${fData} ${fNivel} ${fMod} ${fExig}`);
     if (bloqueadas.length) await passo('palavras bloqueadas', parseArr(perfil.BlockedWords).join(', '), sql`${fArea} ${fPais} ${fData} ${fNivel} ${fMod} ${fExig} ${fBloq}`);
+
+    // O salário é lido em JS (salarioLogic.js), sem coluna para o SQL: o degrau é o corte medido no feed.
+    if (Number(perfil?.SalaryMin) > 0 || perfil?.StrictSalary) {
+        const s = await contarPeloSalario(userId);
+        const detalhe = [Number(perfil.SalaryMin) > 0 && `a partir de R$ ${perfil.SalaryMin}`, perfil.StrictSalary && 'só com salário divulgado'].filter(Boolean).join(', ');
+        const perdeu = s.total - s.ficam;
+        etapas.push({ nome: 'salário', detalhe, restam: Math.max(0, anterior - perdeu), perdeu });
+    }
 
     // O número que a pessoa vê de verdade. Pode ser MENOR que a última etapa:
     // o passesFilters em JS roda de novo por cima e é a autoridade final

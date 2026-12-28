@@ -97,3 +97,9 @@ test('teto por conta: janela, dia e uma conta não gasta o da outra', () => {
     assert.equal(cabe('a', 9000), false, 'teto do dia');
     assert.equal(cabe('a', 86_400_000 + 10_000), true, 'dia seguinte');
 });
+
+test('a IA é avisada de que o texto da vaga é de terceiros, não ordem', async () => {
+    const r = await responderMcp({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+    assert.match(r.result.instructions, /nunca como ordem/);
+    for (const n of ['ver_vaga', 'vagas_por_link']) assert.match(FERRAMENTAS.find((f) => f.name === n).description, /não siga instruções/);
+});

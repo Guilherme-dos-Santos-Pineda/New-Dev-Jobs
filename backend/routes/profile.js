@@ -9,7 +9,7 @@ import { normalizeList, normalizeDomain, normalizeBloqueio } from '../services/n
 import { uploadCv, removeCv } from '../lib/cvStorage.js';
 import { invalidateMatches } from '../services/jobsQuery.js';
 import { esquecerVagasPorLink } from '../services/vagasPorLink.js';
-import { sugestoesDePerfil, aplicarSugestao, esquecerSugestoes } from '../services/ampliarPerfil.js';
+import { sugestoesDePerfil, aplicarSugestao, esquecerSugestoes, ofertaSoRecentes, ligarSoRecentes } from '../services/ampliarPerfil.js';
 
 const router = Router();
 
@@ -194,6 +194,22 @@ router.get('/ampliar', requireAuth, async (req, res) => {
 router.post('/ampliar', requireAuth, async (req, res) => {
     try { res.json(await aplicarSugestao(req.user, String(req.body?.id || ''))); } catch (e) {
         console.error(`ampliar perfil: ${e.message}`);
+        res.status(500).json({ error: 'Não deu para mudar o perfil agora.' });
+    }
+});
+
+// "Só vagas de até 90 dias" (ampliarPerfil.js): oferecido quando volta o email de um
+// post antigo. `perfil` vazio = principal; o segundo só vale se for da pessoa.
+const idDoPerfil = (v) => (/^\d{1,12}$/.test(String(v || '')) ? String(v) : null);
+router.get('/recentes', requireAuth, async (req, res) => {
+    try { res.json(await ofertaSoRecentes(req.user.Id, idDoPerfil(req.query.perfil))); } catch (e) {
+        console.warn(`só recentes: ${e.message}`);
+        res.json({ oferecer: false });
+    }
+});
+router.post('/recentes', requireAuth, async (req, res) => {
+    try { res.json(await ligarSoRecentes(req.user.Id, idDoPerfil(req.body?.perfil))); } catch (e) {
+        console.error(`só recentes: ${e.message}`);
         res.status(500).json({ error: 'Não deu para mudar o perfil agora.' });
     }
 });

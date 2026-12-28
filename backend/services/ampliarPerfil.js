@@ -4,7 +4,10 @@ import { vagasDoFeed } from './feedCache.js';
 import { idsComDislike } from './jobFeedback.js';
 import { candidatasDoPerfil, shapeJob, getMatches, invalidateMatches } from './jobsQuery.js';
 import { umaPorRecrutador, contatadosRecentes } from './mesmoRecrutador.js';
-import { variantesDoPerfil, melhoresSugestoes, temPoucaVaga } from './ampliarPerfilLogic.js';
+import { variantesDoPerfil, melhoresSugestoes, temPoucaVaga, podeLimitarIdade } from './ampliarPerfilLogic.js';
+import { vagasComEmailMorto } from './emailVoltou.js';
+import { perfilDoUsuario } from './perfis.js';
+import { DIAS_POST_ANTIGO } from '../config/idadeVaga.js';
 import { esquecerVagasPorLink } from './vagasPorLink.js';
 
 // =========================
@@ -17,11 +20,12 @@ import { esquecerVagasPorLink } from './vagasPorLink.js';
 const GUARDA_MS = 10 * 60 * 1000;
 const memo = new Map();
 
-async function contexto(userId) {
-    const [perfil] = await sql`select * from "Profiles" where "UserId" = ${userId}`;
+async function contexto(userId, perfilId = null) {
+    const perfil = await perfilDoUsuario(userId, perfilId);
+    const vagas = await vagasDoFeed();
     const candidaturas = await sql`select "JobId" from "Applications" where "UserId" = ${userId}`;
-    const resolvidas = new Set([...candidaturas.map((r) => String(r.JobId)), ...await idsComDislike(userId)]);
-    return { perfil, resolvidas, contatados: await contatadosRecentes(userId), vagas: await vagasDoFeed() };
+    const resolvidas = new Set([...candidaturas.map((r) => String(r.JobId)), ...await idsComDislike(userId), ...await vagasComEmailMorto(vagas, userId)]);
+    return { perfil, resolvidas, contatados: await contatadosRecentes(userId), vagas };
 }
 
 function contar(ctx, perfil) {
@@ -76,4 +80,36 @@ export async function aplicarSugestao(user, id) {
     const total = (await getMatches(user.Id)).length;
     console.log(`📈 perfil ampliado: user ${user.Id}, "${v.texto}" → ${total} vagas`);
     return { aplicada: true, texto: v.texto, total };
+}
+
+// =========================
+// O contrário: "só vagas de até 90 dias" (28/12/2026)
+// =========================
+// Oferecido em Enviadas quando a pessoa avisa que voltou o email de um post antigo.
+// Ninguém perde vaga sem pedir (o corte geral segue em 6 meses, decisão do dono), e
+// a tela mostra antes quantas vagas sobram: num pagante, foi de ~1.885 para ~610.
+// Vale para o perfil que mandou aquele currículo (principal ou o segundo).
+
+/** { oferecer, hoje, ficam } */
+export async function ofertaSoRecentes(userId, perfilId = null) {
+    const ctx = await contexto(userId, perfilId);
+    if (!podeLimitarIdade(ctx.perfil)) return { oferecer: false };
+    const ficam = contar(ctx, { ...ctx.perfil, PostingDays: DIAS_POST_ANTIGO });
+    return { oferecer: ficam > 0, hoje: contar(ctx, ctx.perfil), ficam };
+}
+
+/** Liga o filtro de 90 dias. Nunca afrouxa quem já usa 30 ou 60. */
+export async function ligarSoRecentes(userId, perfilId = null) {
+    const perfil = await perfilDoUsuario(userId, perfilId);
+    if (!podeLimitarIdade(perfil)) return { ligado: false };
+    if (perfilId) {
+        await sql`update "PerfisExtras" set "Dados" = "Dados" || ${sql.json({ PostingDays: DIAS_POST_ANTIGO })}, "UpdatedAt" = now()
+            where "Id" = ${Number(perfilId)} and "UserId" = ${userId}`;
+    } else {
+        await sql`update "Profiles" set "PostingDays" = ${DIAS_POST_ANTIGO}, "UpdatedAt" = now() where "UserId" = ${userId}`;
+    }
+    invalidateMatches(userId);
+    esquecerVagasPorLink(userId);
+    memo.delete(userId);
+    return { ligado: true };
 }

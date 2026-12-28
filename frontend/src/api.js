@@ -189,6 +189,8 @@ export const api = {
     adminRodarGithub: () => request('POST', '/admin/github/rodar'),
     adminRodarRobo: (userId) => request('POST', `/admin/robo-plano/${encodeURIComponent(userId)}/rodar`),
     versoesCv: () => request('GET', '/curriculo/versoes'),
+    ofertaSoRecentes: (perfil) => request('GET', `/profile/recentes${perfil ? `?perfil=${perfil}` : ''}`),
+    ligarSoRecentes: (perfil) => request('POST', '/profile/recentes', { perfil }),
     ampliarPerfil: () => request('GET', '/profile/ampliar'),
     aplicarAmpliacao: (id) => request('POST', '/profile/ampliar', { id }),
     iaNosEnvios: (ligado) => request('PUT', '/curriculo/versoes/nos-envios', { ligado }),

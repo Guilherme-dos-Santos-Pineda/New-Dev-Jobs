@@ -1,6 +1,7 @@
 import sql from '../lib/sql.js';
 import { vagasComEmailMorto } from './emailVoltou.js';
 import { computeMatch } from './matching.js';
+import { mesesDoPostAntigo } from '../config/idadeVaga.js';
 import { detectArea, detectLevel, detectModality, jobIsBR, areaDaVaga, nivelDaVaga, areaForaDeTI, contratoDaVaga, vagaEmEspanhol, regioesDaVaga, exigeEstarNosEUA } from './classify.js';
 import { idsComDislike } from './jobFeedback.js';
 import { vagasDoFeed } from './feedCache.js';
@@ -175,6 +176,8 @@ export function shapeJob(job, profile, appliedSet) {
         skills: parseArr(job.Skills), description: job.Description, createdAt: job.CreatedAt,
         matchScore: match.score, matchedSkills: match.matched, missingSkills: match.missing,
         applied: appliedSet.has(job.Id),
+        // Selo "Post de N meses" (config/idadeVaga.js); null em vaga recente.
+        mesesPost: mesesDoPostAntigo(job),
         // Classificação persistida: a tela mostra área, nível e modalidade em
         // cada vaga para a pessoa decidir sem abrir o post.
         area: (job.Area === 'nontech' ? areaForaDeTI(job) : job.Area) ?? null, level: job.Level ?? null, mods: parseArr(job.Mods), location: job.Location ?? null,

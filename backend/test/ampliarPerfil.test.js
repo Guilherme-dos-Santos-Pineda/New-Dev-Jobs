@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { variantesDoPerfil, melhoresSugestoes, temPoucaVaga } from '../services/ampliarPerfilLogic.js';
+import { variantesDoPerfil, melhoresSugestoes, temPoucaVaga, podeLimitarIdade } from '../services/ampliarPerfilLogic.js';
 
 test('pouca vaga: menos de uma semana no ritmo do plano (mínimo 30)', () => {
     assert.equal(temPoucaVaga(25, 50), true);
@@ -34,4 +34,10 @@ test('palavra obrigatória vira sugestão (relato do dono: perfil só .NET e rem
     const exigidas = v.find((x) => x.id === 'exigidas');
     assert.equal(exigidas.texto, 'Deixar de exigir ".NET"');
     assert.deepEqual(exigidas.patch.RequiredKeywords, []);
+});
+
+test('só vagas de até 90 dias: oferece a quem não filtra, nunca afrouxa quem já filtra (28/12/2026)', () => {
+    for (const PostingDays of [null, undefined, 0, 180]) assert.equal(podeLimitarIdade({ PostingDays }), true, String(PostingDays));
+    for (const PostingDays of [30, 60, 90]) assert.equal(podeLimitarIdade({ PostingDays }), false, String(PostingDays));
+    assert.equal(podeLimitarIdade(null), false);
 });

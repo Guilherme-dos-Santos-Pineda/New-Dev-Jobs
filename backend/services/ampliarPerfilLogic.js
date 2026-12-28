@@ -8,6 +8,9 @@
 // vizinha, aceitar híbrido, vagas mais antigas. Cada sugestão vem com o número de
 // vagas que ela traz, medido no feed real da pessoa (ampliarPerfil.js).
 
+import { FILTRO_DATA_ATIVO } from '../config/filtroData.js';
+import { DIAS_POST_ANTIGO } from '../config/idadeVaga.js';
+
 const ORDEM = ['estagio', 'junior', 'pleno', 'senior', 'lead', 'manager'];
 const NOME_NIVEL = { estagio: 'estágio', junior: 'júnior', pleno: 'pleno', senior: 'sênior', lead: 'liderança', manager: 'gerência' };
 
@@ -78,4 +81,11 @@ export function variantesDoPerfil(perfil) {
 /** As que valem a pena: rendem pelo menos 5 vagas, da que mais rende para a que menos. */
 export function melhoresSugestoes(medidas, max = 3) {
     return medidas.filter((m) => m.ganho >= 5).sort((a, b) => b.ganho - a.ganho).slice(0, max);
+}
+
+/** Dá para oferecer "só vagas de até 90 dias"? Só a quem não tem filtro de data igual ou mais curto. */
+export function podeLimitarIdade(perfil) {
+    if (!perfil || !FILTRO_DATA_ATIVO) return false;
+    const dias = Number(perfil.PostingDays) || 0;
+    return dias <= 0 || dias > DIAS_POST_ANTIGO;
 }

@@ -418,6 +418,7 @@ export default function Dashboard() {
                                                 {[v.company, haQuanto(v.createdAt)].filter(Boolean).join(' · ')}
                                                 {' · '}<span className={`vh-match ${scoreClass(v.matchScore)}`}>{t('{n}% compatível', { n: v.matchScore })}</span>
                                             </span>
+                                            {v.mesesPost && !st && <span className="badge warn vh-antigo"><i className="ti ti-clock" /> {t('Post de {n} meses: o email pode não existir mais', { n: v.mesesPost })}</span>}
                                         </button>
                                         {feedbackLigado && !st && (
                                             <span className="vh-votos">

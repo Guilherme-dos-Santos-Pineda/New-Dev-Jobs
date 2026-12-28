@@ -1,5 +1,6 @@
 import sql from '../lib/sql.js';
 import { enderecos } from './mesmoRecrutador.js';
+import { mesesDoPostAntigo } from '../config/idadeVaga.js';
 import { motivoParaRecusar, deveBloquear, todosBloqueados, avisosPorDia } from './emailVoltouLogic.js';
 
 // =========================
@@ -80,7 +81,8 @@ const avisando = new Set();
 
 /**
  * A pessoa avisa que o email de uma candidatura voltou. Devolve
- * { ok, bloqueados: [...] } ou { erro }.
+ * { ok, bloqueados: [...], mesesPost } ou { erro }. `mesesPost` só vem em post antigo:
+ * é quando a tela oferece receber só vagas de até 90 dias.
  */
 export async function avisarEmailVoltou(user, applicationId, opcoes = {}) {
     const quem = String(user.Id);
@@ -92,7 +94,7 @@ export async function avisarEmailVoltou(user, applicationId, opcoes = {}) {
 
 async function registrarAviso(user, applicationId, { admin = false }) {
     const [app] = await sql`
-        select a."Id", a."Status", a."SentAt", j."Email"
+        select a."Id", a."Status", a."SentAt", j."Email", j."PostedAt", j."CreatedAt"
         from "Applications" a join "Jobs" j on j."Id" = a."JobId"
         where a."Id" = ${applicationId} and a."UserId" = ${user.Id}`;
     const [h] = await sql`
@@ -120,7 +122,7 @@ async function registrarAviso(user, applicationId, { admin = false }) {
             bloqueados.push(email);
         }
     }
-    return { ok: true, bloqueados };
+    return { ok: true, bloqueados, mesesPost: mesesDoPostAntigo(app) };
 }
 
 /** Admin: os bloqueados e os avisos que ainda não bastaram. */

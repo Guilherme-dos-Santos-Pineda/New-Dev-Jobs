@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useCachedResource, invalidateCache } from '../lib/useCachedResource.js';
 import { useT } from '../lib/i18n.jsx';
 import { useToast } from '../components/Toast.jsx';
+import OfertaSoRecentes from '../components/OfertaSoRecentes.jsx';
 import { scoreClass, fmtDate } from '../utils.js';
 
 const PAGE_SIZE = 12;
@@ -142,6 +143,7 @@ function DetalheCandidatura({ a, onClose, t, onAvisou }) {
     const [copiado, setCopiado] = useState(false);
     const [voltou, setVoltou] = useState(!!a.emailVoltou);
     const [confirmando, setConfirmando] = useState(false);
+    const [mesesPost, setMesesPost] = useState(null); // só depois de avisar, em post antigo
     const trava = useRef(false);
     // Só para envio pelo Gmail: é quem recebe o "endereço não encontrado".
     const podeAvisar = a.status === 'sent' && !!a.to;
@@ -169,6 +171,7 @@ function DetalheCandidatura({ a, onClose, t, onAvisou }) {
         try {
             const r = await api.emailVoltou(a.id);
             setVoltou(true);
+            setMesesPost(r.mesesPost || null);
             setConfirmando(false);
             toast.show(r.bloqueados?.length
                 ? t('Obrigado! Esse email saiu da lista de todo mundo.')
@@ -280,6 +283,7 @@ function DetalheCandidatura({ a, onClose, t, onAvisou }) {
                                 <button className="btn sm" onClick={() => setConfirmando(true)}><i className="ti ti-mail-off" /> {t('O email voltou (endereço não existe)')}</button>
                             )
                         )}
+                        {mesesPost && <OfertaSoRecentes meses={mesesPost} perfilId={a.perfilId} />}
                     </div>
                 )}
 

@@ -1,4 +1,5 @@
 import { planOf } from '../config/plans.js';
+import { DIAS_POST_ANTIGO } from '../config/idadeVaga.js';
 
 // =========================
 // "Esse email voltou" (regra pura, 19/11/2026)
@@ -24,7 +25,6 @@ import { planOf } from '../config/plans.js';
 export const PARTE_DOS_ENVIOS = 0.4;
 export const TETO_DE_AVISOS = 40;
 export const DIAS_PARA_AVISAR = 30;
-export const DIAS_VAGA_RECENTE = 90;
 export const PESSOAS_PARA_BLOQUEAR = 2;
 export const PESSOAS_SE_RECENTE = 4;
 
@@ -54,7 +54,7 @@ export function deveBloquear(avisos, ultimoPost = null, agora = Date.now()) {
     if (avisos.some((a) => a.admin)) return true;
     const pessoas = new Set(avisos.filter((a) => a.googleEmail).map((a) => a.googleEmail.toLowerCase()));
     const post = ultimoPost ? new Date(ultimoPost).getTime() : agora;
-    const recente = agora - post <= DIAS_VAGA_RECENTE * 86400000;
+    const recente = agora - post <= DIAS_POST_ANTIGO * 86400000;
     return pessoas.size >= (recente ? PESSOAS_SE_RECENTE : PESSOAS_PARA_BLOQUEAR);
 }
 

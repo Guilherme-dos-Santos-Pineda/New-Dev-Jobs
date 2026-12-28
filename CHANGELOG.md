@@ -8,6 +8,8 @@ Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 - **Vaga recente mais protegida**: endereço com post dos últimos 90 dias só sai para todos com 4 pessoas diferentes; o antigo segue com 2. Conta com o Gmail desconectado não conta.
 - **Quem avisou não manda mais para aquele endereço**, mesmo que ninguém mais avise.
 - **Envio**: endereço de domínio que não recebe email sai da lista quando a vaga tem mais de um.
+- **Selo em post antigo**: em Vagas, post com mais de 90 dias avisa que o email pode não existir mais.
+- **Só vagas de até 90 dias**: quem avisa que voltou o email de um post antigo pode ligar o filtro com um clique, vendo antes quantas vagas sobram.
 
 ## 2026-11-19 — Relatos do grupo
 

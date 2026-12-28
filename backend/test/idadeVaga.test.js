@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { vagaDentroDaIdade, IDADE_MAXIMA_DIAS } from '../config/idadeVaga.js';
+import { vagaDentroDaIdade, IDADE_MAXIMA_DIAS, mesesDoPostAntigo } from '../config/idadeVaga.js';
 
 const DIA = 86_400_000;
 const agora = Date.parse('2026-11-25T12:00:00Z');
@@ -21,4 +21,13 @@ test('sem PostedAt usa CreatedAt; sem data nenhuma, mostra', () => {
     assert.equal(vagaDentroDaIdade({ CreatedAt: ha(200) }, agora), false);
     assert.equal(vagaDentroDaIdade({ CreatedAt: ha(20) }, agora), true);
     assert.equal(vagaDentroDaIdade({}, agora), true);
+});
+
+test('selo de post antigo: só depois de 90 dias, em meses, pela data do post (28/12/2026)', () => {
+    assert.equal(mesesDoPostAntigo({ PostedAt: ha(10) }, agora), null);
+    assert.equal(mesesDoPostAntigo({ PostedAt: ha(90) }, agora), null);
+    assert.equal(mesesDoPostAntigo({ PostedAt: ha(91) }, agora), 3);
+    assert.equal(mesesDoPostAntigo({ PostedAt: ha(125), CreatedAt: ha(2) }, agora), 4, 'vale a data do post, não a de entrada');
+    assert.equal(mesesDoPostAntigo({ CreatedAt: ha(150) }, agora), 5);
+    assert.equal(mesesDoPostAntigo({}, agora), null, 'sem data não acusa');
 });

@@ -7,8 +7,8 @@ export default function PdfSemTexto() {
         <div className="notice warn" role="alert" style={{ marginTop: 12, marginBottom: 0 }}>
             <i className="ti ti-alert-triangle" />
             <span>
-                <b>{t('Seu PDF foi salvo, mas o texto dele não dá para ler.')}</b>{' '}
-                {t('As letras viraram imagem. A IA não consegue usar, e o sistema de triagem do recrutador pode não ler. Abra o arquivo original (Word, Google Docs ou Canva), use "Baixar" ou "Salvar como PDF" em vez de "Imprimir em PDF" e anexe de novo.')}
+                <b>{t('Seu PDF foi salvo, mas ele não tem texto.')}</b>{' '}
+                {t('As letras viraram imagem. A nossa IA tenta ler mesmo assim, mas o sistema de triagem do recrutador pode não conseguir. Abra o arquivo original (Word, Google Docs ou Canva), use "Baixar" ou "Salvar como PDF" em vez de "Imprimir em PDF" e anexe de novo.')}
             </span>
         </div>
     );

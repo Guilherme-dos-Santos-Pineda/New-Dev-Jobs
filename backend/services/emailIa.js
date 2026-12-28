@@ -2,7 +2,7 @@ import { config } from '../config.js';
 import { planOf } from '../config/plans.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
 import { criarCacheLimitado } from '../lib/cacheLimitado.js';
-import { pdfToText } from './pdfText.js';
+import { textoDoCurriculo } from './lerCv.js';
 import sql from '../lib/sql.js';
 import { SISTEMA_EMAIL_IA, mensagemParaIa, lerResposta, inserirParagrafo, iaNestaVaga } from './emailIaLogic.js';
 
@@ -64,8 +64,8 @@ export async function vagaComIa(user, matchScore) {
 export async function textoDoCv(cvPath) {
     const guardado = textos.ler(cvPath);
     if (guardado !== undefined) return guardado;
-    const texto = (await pdfToText(await getCvBuffer(cvPath))).trim();
-    textos.guardar(cvPath, texto);
+    const texto = await textoDoCurriculo(await getCvBuffer(cvPath), cvPath);
+    if (texto) textos.guardar(cvPath, texto);
     return texto;
 }
 

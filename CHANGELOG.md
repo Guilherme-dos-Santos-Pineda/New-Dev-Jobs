@@ -2,6 +2,10 @@
 
 Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 
+## 2026-12-28 — A IA lê currículo em imagem
+
+- PDF sem texto (escaneado ou com letras em imagem) passa a ser lido pela IA na análise, nas versões e no envio com IA. A Política descreve.
+
 ## 2026-12-28 — Filtro de salário
 
 - **Salário mínimo agora filtra.** O campo existia no perfil e não era lido.

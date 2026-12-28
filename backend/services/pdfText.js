@@ -21,7 +21,7 @@ export async function pdfToText(buffer) {
     return lines.join('\n');
 }
 
-/** O PDF tem texto de verdade? Sem ele a IA não lê, nem o sistema de triagem do recrutador. */
+/** O PDF tem texto de verdade? Sem ele a triagem automática do recrutador pode não ler (a nossa IA lê pela imagem: lerCv.js). */
 export async function pdfTemTexto(buffer) {
     const texto = await pdfToText(buffer).catch(() => '');
     return texto.trim().length >= MIN_TEXTO_CV;

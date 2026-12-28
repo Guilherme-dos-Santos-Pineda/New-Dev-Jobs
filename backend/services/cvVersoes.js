@@ -1,7 +1,7 @@
 import sql from '../lib/sql.js';
 import { config } from '../config.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
-import { pdfToText } from './pdfText.js';
+import { textoDoCurriculo } from './lerCv.js';
 import { getMatches } from './jobsQuery.js';
 import { idiomaDaVaga, areaDaVaga, areaForaDeTI } from './classify.js';
 import { estadoIaDe, registrarUso } from './iaPlano.js';
@@ -143,7 +143,7 @@ export async function gerarVersao(userId, { area, lang }, { acesso = false, admi
 
         const [perfil] = await sql`select "CvPath" from "Profiles" where "UserId" = ${userId}`;
         if (!perfil?.CvPath) throw new VersaoError('Anexe seu currículo em PDF no perfil primeiro.', 400);
-        const textoCv = (await pdfToText(await getCvBuffer(perfil.CvPath)).catch(() => '')).trim();
+        const textoCv = await textoDoCurriculo(await getCvBuffer(perfil.CvPath), perfil.CvPath);
         if (textoCv.length < MIN_TEXTO_CV) throw new VersaoError(AVISO_PDF_SEM_TEXTO, 422);
 
         const { conteudo, usage } = await chamarOpenAI(mensagemVersao(textoCv, { area, lang: idioma, exemplos: grupo.exemplos }));

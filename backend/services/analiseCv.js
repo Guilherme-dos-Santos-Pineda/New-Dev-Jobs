@@ -1,7 +1,7 @@
 import sql from '../lib/sql.js';
 import { config } from '../config.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
-import { pdfToText } from './pdfText.js';
+import { textoDoCurriculo } from './lerCv.js';
 import { getMatches } from './jobsQuery.js';
 import { estadoIaDe, registrarUso } from './iaPlano.js';
 import {
@@ -201,7 +201,7 @@ export async function analisarCurriculo(userId, { admin = false } = {}) {
         const [perfil] = await sql`select "CvPath", "Areas", "Levels" from "Profiles" where "UserId" = ${userId}`;
         if (!perfil?.CvPath) throw new AnaliseError('Anexe seu currículo em PDF no perfil antes de analisar.', 400);
 
-        const textoCv = (await pdfToText(await getCvBuffer(perfil.CvPath)).catch(() => '')).trim();
+        const textoCv = await textoDoCurriculo(await getCvBuffer(perfil.CvPath), perfil.CvPath);
         if (textoCv.length < MIN_TEXTO_CV) {
             throw new AnaliseError(AVISO_PDF_SEM_TEXTO, 422);
         }

@@ -22,7 +22,7 @@ const SYSTEM = 'Você classifica posts do LinkedIn para um agregador de vagas de
 function buildPrompt(text) {
     return `Analise o conteúdo e devolva JSON com EXATAMENTE estas chaves:
 {
- "isJob": boolean,           // descreve uma vaga de emprego REAL?
+ "isJob": boolean,           // uma empresa ou recrutador oferece uma vaga REAL? false se o autor procura emprego para si (currículo, portfólio, open to work)
  "isRecruiter": boolean,     // o autor é recrutador/RH?
  "isCompany": boolean,
  "isAd": boolean,            // propaganda, curso ou serviço

@@ -208,7 +208,7 @@ router.post('/', requireAuth, async (req, res) => {
         if (perfil === undefined) return res.status(403).json({ error: 'Esta vaga não está entre as suas.' });
         const r = await applyToJob(req.user.Id, jobId, editado, { sobMedida, perfilId: perfil });
         if (r.skipped) {
-            const erros = { recrutador: 'Você já mandou currículo para este recrutador nos últimos 30 dias.', bloqueada: 'Esta vaga é de uma empresa que você bloqueou.' };
+            const erros = { recrutador: 'Você já mandou currículo para este recrutador nos últimos 30 dias.', bloqueada: 'Esta vaga é de uma empresa que você bloqueou.', nao_e_vaga: 'Este post não é de uma vaga. Nada foi enviado e sua cota não mudou.' };
             return res.status(409).json({ error: erros[r.motivo] || 'Você já se candidatou a esta vaga' });
         }
         const [created] = await sql`

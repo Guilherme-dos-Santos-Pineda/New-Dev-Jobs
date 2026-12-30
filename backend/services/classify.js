@@ -5,6 +5,8 @@
 // sem criar import circular.
 // =========================================================================
 
+import { postDeCandidato } from './postDeCandidato.js';
+
 const parseArr = (v) => (Array.isArray(v) ? v : (() => { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } })());
 
 export function detectLevel(text = '') {
@@ -445,6 +447,19 @@ export function nivelDaVaga(job) {
 /** Marca gravada em "AiClassification" quando o admin tira a vaga do feed. */
 export const REMOVIDA_PELO_ADMIN = 'removida-admin';
 
+// O feed relê a mesma vaga para cada pessoa: a resposta fica guardada por objeto.
+const candidatos = new WeakMap();
+
+/**
+ * Não é vaga: o admin tirou, ou o post é de alguém PROCURANDO emprego. Vale na
+ * leitura, então pega o que já estava na base sem reclassificar tudo.
+ */
+export function naoEVaga(job) {
+    if (job.AiClassification === REMOVIDA_PELO_ADMIN) return true;
+    if (!candidatos.has(job)) candidatos.set(job, postDeCandidato(job.Description));
+    return candidatos.get(job);
+}
+
 /**
  * Área FINAL da vaga: a decisão humana vence a regra. Sem isto, a próxima
  * reclassificação (todo CLASSIFY_VERSION novo) devolveria ao feed o que o admin
@@ -452,7 +467,7 @@ export const REMOVIDA_PELO_ADMIN = 'removida-admin';
  * filtros divergem.
  */
 export function areaDaVaga(job) {
-    return job.AiClassification === REMOVIDA_PELO_ADMIN ? 'nontech' : detectArea(job);
+    return naoEVaga(job) ? 'nontech' : detectArea(job);
 }
 
 // Fora de TI, mas sem público aqui: continua sem aparecer para ninguém. Testada
@@ -497,7 +512,7 @@ const AREAS_DO_TITULO = [
  * para dizer a quem serve.
  */
 export function areaForaDeTI(job) {
-    if (job.AiClassification === REMOVIDA_PELO_ADMIN) return null;
+    if (naoEVaga(job)) return null;
     if (detectArea(job) !== 'nontech') return null;
     if (VAGA_ENCERRADA.test(String(job.Description || '').toLowerCase().slice(0, 300))) return null;
     const titulo = String(job.JobTitle || '').toLowerCase().replace(/\((?:a|o|as|os|e|es)\)/g, '');
@@ -523,7 +538,7 @@ function tituloSemAcento(titulo) {
 
 /** É vaga de liderança (gerência, diretoria, C-level, supervisão, coordenação)? */
 export function vagaDeLideranca(job) {
-    if (!job || job.AiClassification === REMOVIDA_PELO_ADMIN) return false;
+    if (!job || naoEVaga(job)) return false;
     const t = tituloSemAcento(job.JobTitle);
     if (!LIDERANCA.test(t) || NAO_E_LIDERANCA.test(t)) return false;
     if (VAGA_ENCERRADA.test(String(job.Description || '').toLowerCase().slice(0, 300))) return false;

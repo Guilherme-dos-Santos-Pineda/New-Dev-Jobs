@@ -1,4 +1,5 @@
 import { classifyJob } from './classify.js';
+import { postDeCandidato } from './postDeCandidato.js';
 import crypto from 'crypto';
 import sql from '../lib/sql.js';
 import { config } from '../config.js';
@@ -375,8 +376,11 @@ export async function processarPosts(items, { region = 'global', excludeCountrie
         // não esteja escrito no post (emailConfirmadoNoTexto), ou seja, o que
         // ela acharia o regex já acha. Chamar a IA nos ~70% sem email só gastava
         // o teto diário de tokens do Groq grátis antes de chegar nas vagas.
+        // Post de quem PROCURA emprego nem chega na IA: ela dizia que era vaga
+        // (postDeCandidato.js). Só a aprovação do admin passa por cima.
+        const candidato = prevStatus !== 'approved' && postDeCandidato(content);
         let ai = null;
-        if (aiCalls < config.ai.maxCallsPerRun && extractEmail(content)) {
+        if (!candidato && aiCalls < config.ai.maxCallsPerRun && extractEmail(content)) {
             aiCalls += 1;
             ai = await analyzeContent(content); // null se IA off / circuito aberto / erro
             if (ai) s.aiUsed += 1;
@@ -391,7 +395,7 @@ export async function processarPosts(items, { region = 'global', excludeCountrie
 
         if (prevStatus === 'rejected') { s.rejeitados += 1; continue; } // bloqueado permanentemente
         const force = prevStatus === 'approved';
-        const qualifies = force || (f.isJob && f.email && (f.confidence == null || f.confidence >= config.ai.minConfidence));
+        const qualifies = force || (!candidato && f.isJob && f.email && (f.confidence == null || f.confidence >= config.ai.minConfidence));
         if (!qualifies) { if (!f.email) s.semEmail += 1; else s.descartadosIA += 1; continue; }
         if (!f.email) { s.semEmail += 1; continue; }
 

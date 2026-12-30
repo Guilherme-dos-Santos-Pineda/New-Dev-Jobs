@@ -1,7 +1,7 @@
 import sql from '../lib/sql.js';
 import { computeMatch } from './matching.js';
 import { renderEmail } from './templates.js';
-import { idiomaDaVaga } from './classify.js';
+import { idiomaDaVaga, naoEVaga } from './classify.js';
 import { sendApplicationEmail } from './mailer.js';
 import { remetente } from './nomeUsuario.js';
 import { getCvBuffer } from '../lib/cvStorage.js';
@@ -60,6 +60,8 @@ export async function applyToJob(userId, jobId, editado = null, { sobMedida = nu
     if (!emailDeContatoValido(job.Email)) throw new ApplyError('Vaga sem email de contato válido', 422);
     const [existing] = await sql`select "Id" from "Applications" where "UserId" = ${userId} and "JobId" = ${jobId}`;
     if (existing) return { skipped: true };
+    // Post de quem procura emprego, ou vaga que o admin tirou, que já estava na fila.
+    if (naoEVaga(job)) return { skipped: true, motivo: 'nao_e_vaga' };
     // Última trava da empresa bloqueada: o que entrou na fila antes do bloqueio,
     // ou por fora do feed, não pode sair para o chefe da pessoa.
     if (bloqueadaPeloUsuario(job, profile)) return { skipped: true, motivo: 'bloqueada' };

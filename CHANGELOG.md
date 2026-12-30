@@ -2,6 +2,10 @@
 
 Registro das alterações relevantes. Datas no formato AAAA-MM-DD.
 
+## 2026-12-29 — Post de quem procura emprego não é mais tratado como vaga
+
+- O robô confundia "estou aberto a oportunidades" com anúncio e mandava currículo para outro candidato. Agora esses posts não viram vaga, saem do feed e de Vagas por link, e o que já estava na fila não é enviado.
+
 ## 2026-12-28 — MCP para convidados
 
 - **Conectar minha IA** (menu do nome, só para convidados): a pessoa cria e cancela a própria chave.
